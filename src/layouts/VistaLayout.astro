@@ -1,0 +1,261 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeTab?: 'home' | 'archives' | 'tags' | 'about' | 'post';
+  editUrl?: string;
+}
+
+const {
+  title = site.title,
+  description = `${site.title} — ${site.subtitle}`,
+  activeTab = 'home',
+  editUrl = '/admin/',
+} = Astro.props;
+
+const fullTitle = title === site.title ? `${site.title} — ${site.subtitle}` : `${title} — ${site.title}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const displayUrl = `${site.siteUrl}${Astro.url.pathname}`;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="vista-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content={site.title} />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('blog-theme');
+        if (saved === 'ie6-light' || saved === 'vista-dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <!-- Aurora Backdrop (Plan D) -->
+    <div class="aurora-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" width="100%" height="100%" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="auroraG1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.34" />
+            <stop offset="50%" stop-color="#10b981" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.05" />
+          </linearGradient>
+          <linearGradient id="auroraG2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.26" />
+            <stop offset="55%" stop-color="#0284c7" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M-80,220 C260,60 540,380 960,180 C1220,60 1380,140 1520,260 L1520,520 C1200,320 880,540 500,360 C240,240 40,420 -80,480 Z" fill="url(#auroraG1)" />
+        <path d="M-60,620 C340,420 680,760 1120,520 C1300,420 1420,460 1520,560 L1520,900 L-60,900 Z" fill="url(#auroraG2)" />
+      </svg>
+    </div>
+
+    <div class="desktop-shell">
+      <div class="vista-window">
+        <!-- Aero Glossy Title Bar -->
+        <header class="vista-titlebar">
+          <div class="vista-title-left">
+            <span class="ie-orb-icon" aria-hidden="true">e</span>
+            <span class="vista-title-text">{fullTitle} — Windows Internet Explorer 7</span>
+          </div>
+          <div class="win-controls" aria-hidden="true">
+            <span class="win-btn">—</span>
+            <span class="win-btn">□</span>
+            <a href="/" class="win-btn win-btn-close" title="返回首页" style="text-decoration:none;">×</a>
+          </div>
+        </header>
+
+        <!-- IE7 Navigation & Address Bar -->
+        <div class="vista-nav">
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="orb-nav-btn" onclick="history.back()" title="后退" aria-label="后退">←</button>
+            <button type="button" class="orb-nav-btn" onclick="history.forward()" title="前进" aria-label="前进">→</button>
+          </div>
+          <div class="address-bar">
+            <span class="address-text">🔒 {displayUrl}</span>
+            <button
+              type="button"
+              onclick="location.reload()"
+              title="刷新页面"
+              aria-label="刷新页面"
+              style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:13px;"
+            >
+              ↻
+            </button>
+          </div>
+          <a href="/#post-search" class="gloss-pill">🔍 检索</a>
+          <a href={editUrl} class="gloss-pill gloss-pill-emerald">✎ 进入后台 /admin</a>
+        </div>
+
+        <!-- Browser Tabs -->
+        <nav class="vista-tabs" aria-label="主导航">
+          <a href="/" class={`vista-tab ${activeTab === 'home' ? 'active' : ''}`}>✦ 首页 · 部落阁</a>
+          <a href="/archives/" class={`vista-tab ${activeTab === 'archives' ? 'active' : ''}`}>📂 文章归档</a>
+          <a href="/tags/" class={`vista-tab ${activeTab === 'tags' ? 'active' : ''}`}>🏷️ 标签目录</a>
+          <a href="/about/" class={`vista-tab ${activeTab === 'about' ? 'active' : ''}`}>👤 关于我</a>
+          {activeTab === 'post' && (
+            <span class="vista-tab active">📄 当前阅读</span>
+          )}
+          <a href="/admin/" class="vista-tab tab-cms">⚙ Sveltia CMS (/admin)</a>
+          <button type="button" id="theme-toggle-btn" class="skin-switch-btn">
+            ⇄ 一键切回 IE6 浅色经典
+          </button>
+        </nav>
+
+        <!-- Main Two-Pane Workspace -->
+        <div class="vista-workspace">
+          <slot name="sidebar" />
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    <!-- Vista Glossy Taskbar -->
+    <footer class="vista-taskbar">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="start-orb-btn" class="start-orb" aria-expanded="false" aria-controls="vista-start-menu" title="开始菜单">
+          ❖
+        </button>
+        <a href="/" class="tb-pill">
+          <span style="width:8px;height:8px;border-radius:50%;background:#38bdf8;box-shadow:0 0 6px #38bdf8;"></span>
+          <span>{site.title}</span>
+        </a>
+        <a href="/admin/" class="tb-pill tb-pill-hide-mobile" style="color:#6ee7b7;border-color:rgba(52,211,153,0.4);">
+          ✎ Sveltia CMS (/admin)
+        </a>
+      </div>
+      <div class="tray-box">
+        <span class="tray-hide-mobile">🌐 Internet</span>
+        <span class="tray-hide-mobile">RSS</span>
+        <span id="taskbar-clock">--:--</span>
+      </div>
+    </footer>
+
+    <!-- Interactive Start Menu Popup -->
+    <div id="vista-start-menu" class="start-menu" hidden>
+      <div class="vista-panel-header">
+        <span>👤 {site.author} (@{site.handle})</span>
+      </div>
+      <div class="p-2 flex flex-col gap-1 text-[12.5px]">
+        <a href="/" class="tree-link py-1 px-2">🏠 首页 · 部落阁</a>
+        <a href="/archives/" class="tree-link py-1 px-2">🗂️ 全部文章归档</a>
+        <a href="/tags/" class="tree-link py-1 px-2">🏷️ 标签目录</a>
+        <a href="/about/" class="tree-link py-1 px-2">👤 关于我 / 环境</a>
+        <a href="/rss.xml" class="tree-link py-1 px-2">📡 RSS 2.0 订阅</a>
+        <div style="border-top:1px dashed var(--border-dashed);margin:4px 0;"></div>
+        <a href="/admin/" class="tree-link py-1 px-2" style="color:var(--accent-emerald);font-weight:700;">⚙ 打开 /admin 写作后台</a>
+        <button type="button" id="start-theme-toggle" class="tree-link py-1 px-2 text-left" style="background:none;border:none;cursor:pointer;">
+          🎨 切换 Vista 暗黑 / IE6 浅色
+        </button>
+      </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="img-lightbox" class="lightbox-overlay" hidden aria-label="图片放大预览">
+      <img id="img-lightbox-target" src="" alt="" />
+    </div>
+
+    <script is:inline>
+      (() => {
+        const html = document.documentElement;
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const startThemeBtn = document.getElementById('start-theme-toggle');
+
+        function syncThemeLabel() {
+          const isLight = html.getAttribute('data-theme') === 'ie6-light';
+          if (themeBtn) {
+            themeBtn.textContent = isLight
+              ? '⇄ 切回 Vista 暗黑玻璃'
+              : '⇄ 一键切回 IE6 浅色经典';
+          }
+        }
+
+        function toggleTheme() {
+          const next = html.getAttribute('data-theme') === 'ie6-light' ? 'vista-dark' : 'ie6-light';
+          html.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('blog-theme', next);
+          } catch {}
+          syncThemeLabel();
+        }
+
+        syncThemeLabel();
+        themeBtn?.addEventListener('click', toggleTheme);
+        startThemeBtn?.addEventListener('click', () => {
+          toggleTheme();
+          closeStartMenu();
+        });
+
+        // Start Menu
+        const orbBtn = document.getElementById('start-orb-btn');
+        const startMenu = document.getElementById('vista-start-menu');
+        function closeStartMenu() {
+          if (startMenu) startMenu.hidden = true;
+          orbBtn?.setAttribute('aria-expanded', 'false');
+        }
+        orbBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!startMenu) return;
+          const willOpen = startMenu.hidden;
+          startMenu.hidden = !willOpen;
+          orbBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+        document.addEventListener('click', (e) => {
+          if (startMenu && !startMenu.hidden && !startMenu.contains(e.target) && e.target !== orbBtn) {
+            closeStartMenu();
+          }
+        });
+
+        // Live Taskbar Clock
+        const clockEl = document.getElementById('taskbar-clock');
+        function updateClock() {
+          if (!clockEl) return;
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          clockEl.textContent = `${hh}:${mm}`;
+        }
+        updateClock();
+        setInterval(updateClock, 30000);
+
+        // Lightbox for article images
+        const lightbox = document.getElementById('img-lightbox');
+        const lightboxImg = document.getElementById('img-lightbox-target');
+        document.querySelectorAll('.prose-vista img').forEach((img) => {
+          img.addEventListener('click', () => {
+            if (!lightbox || !lightboxImg) return;
+            lightboxImg.src = img.currentSrc || img.src;
+            lightboxImg.alt = img.alt || '';
+            lightbox.hidden = false;
+          });
+        });
+        lightbox?.addEventListener('click', () => {
+          lightbox.hidden = true;
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (lightbox) lightbox.hidden = true;
+            closeStartMenu();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

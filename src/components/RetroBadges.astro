@@ -1,0 +1,26 @@
+---
+import site from '../data/site.json';
+---
+
+<footer class="badges-row">
+  <div class="flex flex-wrap gap-1.5 items-center">
+    {site.badges.map((b) => (
+      <span
+        class="badge-88"
+        style={`background:${b.bg};border-color:${b.border};color:${b.color};`}
+      >
+        {b.label}
+      </span>
+    ))}
+    <a
+      href="/rss.xml"
+      class="badge-88"
+      style="background:#1a1508;border-color:#d97706;color:#fcd34d;text-decoration:none;"
+    >
+      FEED / RSS
+    </a>
+  </div>
+  <span class="font-vista-mono text-[11px]" style="color: var(--text-dim);">
+    © 2026–2027 {site.handle}.github.io
+  </span>
+</footer>

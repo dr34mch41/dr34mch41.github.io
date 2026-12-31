@@ -1,0 +1,148 @@
+---
+import site from '../data/site.json';
+import type { PostEntry } from '../utils/posts';
+import { getTagCounts } from '../utils/posts';
+
+interface Props {
+  posts: PostEntry[];
+  activeTag?: string;
+}
+
+const { posts, activeTag = '' } = Astro.props;
+const tagCounts = getTagCounts(posts);
+const totalPosts = posts.length;
+const totalTags = tagCounts.length;
+const meterPct = Math.min(100, Math.max(25, Math.round((totalPosts / 20) * 100)));
+---
+
+<aside class="vista-sidebar" aria-label="站点目录与挂件">
+  <!-- Explorer Folder Tree -->
+  <div class="vista-panel">
+    <div class="vista-panel-header">
+      <span>📁 站点目录树</span>
+      <span class="font-vista-mono text-[10px]" style="color: var(--accent-cyan);">EXPLORER</span>
+    </div>
+    <ul class="tree-list">
+      <li>
+        <a href="/" class={`tree-link ${!activeTag && Astro.url.pathname === '/' ? 'active' : ''}`}>
+          <span>▾ 📂 {site.title}</span>
+        </a>
+      </li>
+      {tagCounts.map(({ tag, count }) => (
+        <li style="padding-left: 12px;">
+          <a href={`/tags/${encodeURIComponent(tag)}/`} class={`tree-link ${activeTag === tag ? 'active' : ''}`}>
+            <span>├─ 📁 {tag}</span>
+            <span class="tree-count">({count})</span>
+          </a>
+        </li>
+      ))}
+      <li style="padding-left: 12px;">
+        <a href="/archives/" class={`tree-link ${Astro.url.pathname.startsWith('/archives') ? 'active' : ''}`}>
+          <span>├─ 🗂️ 全部归档</span>
+          <span class="tree-count">({totalPosts})</span>
+        </a>
+      </li>
+      <li style="padding-left: 12px;">
+        <a href="/about/" class={`tree-link ${Astro.url.pathname.startsWith('/about') ? 'active' : ''}`}>
+          <span>└─ 👤 关于我</span>
+          <span class="tree-count">(1)</span>
+        </a>
+      </li>
+      <li style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dashed);">
+        <a href="/admin/" class="tree-link" style="color: var(--accent-emerald); font-weight: 700;">
+          <span>⚙ 远程写作后台 (/admin)</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- WMP 11 Dark Glossy Mini Widget -->
+  <div class="wmp-widget wmp-playing" id="wmp-widget" data-playlist={JSON.stringify(site.playlist)}>
+    <div class="font-vista-mono flex justify-between text-[10.5px]" style="color: #7dd3fc;">
+      <span>WMP 11 · VISTA</span>
+      <span id="wmp-status" style="color: #34d399;">● PLAYING</span>
+    </div>
+    <div class="wmp-screen">
+      <div class="min-w-0">
+        <div id="wmp-track" class="font-vista-mono text-[11.5px] truncate" style="color: #38bdf8;">
+          ♪ {site.playlist[0]?.title ?? '夜曲 - 周杰伦.mp3'}
+        </div>
+        <div id="wmp-artist" class="font-vista-mono text-[10px] truncate" style="color: #5e7a96;">
+          {site.playlist[0]?.artist ?? ''} · {site.playlist[0]?.duration ?? ''}
+        </div>
+      </div>
+      <div class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+    </div>
+    <div class="flex justify-center items-center gap-2.5">
+      <button type="button" id="wmp-prev" class="gloss-pill" style="height:22px;padding:0 10px;border-radius:99px;font-size:10px;" aria-label="上一曲">◀◀</button>
+      <button type="button" id="wmp-toggle" class="orb-nav-btn" style="width:26px;height:26px;font-size:10px;" aria-label="播放或暂停">❚❚</button>
+      <button type="button" id="wmp-next" class="gloss-pill" style="height:22px;padding:0 10px;border-radius:99px;font-size:10px;" aria-label="下一曲">▶▶</button>
+    </div>
+  </div>
+
+  <!-- Archive Meter -->
+  <div class="vista-panel font-vista-mono p-3 text-[11.5px]">
+    <div class="flex justify-between" style="color: var(--text-muted);">
+      <span>POSTS / TAGS</span>
+      <span style="color: var(--accent-emerald); font-weight: 700;">{totalPosts} / {totalTags}</span>
+    </div>
+    <div class="meter-bar-bg">
+      <div class="meter-bar-fill" style={`width: ${meterPct}%;`}></div>
+    </div>
+    <div class="flex justify-between text-[10.5px]" style="color: var(--text-dim);">
+      <span>ASTRO 5 STATIC</span>
+      <a href="/rss.xml" style="color: var(--link-color); text-decoration: none;">HTTPS · RSS</a>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    const widget = document.getElementById('wmp-widget');
+    if (!widget) return;
+    let playlist = [];
+    try {
+      playlist = JSON.parse(widget.getAttribute('data-playlist') || '[]');
+    } catch {}
+    if (!playlist.length) return;
+    let idx = 0;
+    let playing = true;
+    const trackEl = document.getElementById('wmp-track');
+    const artistEl = document.getElementById('wmp-artist');
+    const statusEl = document.getElementById('wmp-status');
+    const toggleBtn = document.getElementById('wmp-toggle');
+    const prevBtn = document.getElementById('wmp-prev');
+    const nextBtn = document.getElementById('wmp-next');
+
+    function render() {
+      const t = playlist[idx];
+      if (trackEl) trackEl.textContent = `♪ ${t.title}`;
+      if (artistEl) artistEl.textContent = `${t.artist || ''} · ${t.duration || ''}`;
+      if (statusEl) {
+        statusEl.textContent = playing ? '● PLAYING' : '❚❚ PAUSED';
+        statusEl.style.color = playing ? '#34d399' : '#fbbf24';
+      }
+      if (toggleBtn) toggleBtn.textContent = playing ? '❚❚' : '▶';
+      widget.classList.toggle('wmp-playing', playing);
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      playing = !playing;
+      render();
+    });
+    prevBtn?.addEventListener('click', () => {
+      idx = (idx - 1 + playlist.length) % playlist.length;
+      render();
+    });
+    nextBtn?.addEventListener('click', () => {
+      idx = (idx + 1) % playlist.length;
+      render();
+    });
+  })();
+</script>

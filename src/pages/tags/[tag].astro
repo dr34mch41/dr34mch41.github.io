@@ -1,0 +1,68 @@
+---
+import VistaLayout from '../../layouts/VistaLayout.astro';
+import ExplorerSidebar from '../../components/ExplorerSidebar.astro';
+import RetroBadges from '../../components/RetroBadges.astro';
+import { getPublishedPosts, getTagCounts, getPostUrl, formatDate } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getTagCounts(posts);
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      allPosts: posts,
+      filteredPosts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, allPosts, filteredPosts } = Astro.props;
+---
+
+<VistaLayout title={`标签：#${tag}`} description={`包含标签 #${tag} 的文章列表`} activeTab="tags">
+  <ExplorerSidebar slot="sidebar" posts={allPosts} activeTag={tag} />
+
+  <main class="vista-panel vista-main">
+    <div class="hero-row">
+      <div>
+        <h1 class="hero-title">📁 #{tag}</h1>
+        <div class="hero-sub">标签目录 · 共 {filteredPosts.length} 篇文章</div>
+      </div>
+      <a href="/tags/" class="gloss-pill">« 返回全部标签</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="vista-table">
+        <thead>
+          <tr>
+            <th>文档名称</th>
+            <th style="width: 115px;">发布日期</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredPosts.map((post) => (
+            <tr>
+              <td>
+                <span class="post-row-title">
+                  <span class="post-diamond" aria-hidden="true">◈</span>
+                  <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
+                </span>
+                {post.data.description && (
+                  <div class="text-[12px] mt-1" style="color: var(--text-dim);">
+                    {post.data.description}
+                  </div>
+                )}
+              </td>
+              <td class="font-vista-mono text-[12px]" style="color: var(--text-muted); white-space: nowrap;">
+                {formatDate(post.data.pubDate)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <RetroBadges />
+  </main>
+</VistaLayout>

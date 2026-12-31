@@ -1,0 +1,128 @@
+---
+import { render } from 'astro:content';
+import VistaLayout from '../../layouts/VistaLayout.astro';
+import ArticleTocSidebar from '../../components/ArticleTocSidebar.astro';
+import RetroBadges from '../../components/RetroBadges.astro';
+import site from '../../data/site.json';
+import { getPublishedPosts, getPostSlug, getPostUrl, formatDate, estimateReadingTime } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: getPostSlug(post) },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const slug = getPostSlug(post);
+const { Content, headings } = await render(post);
+const readMinutes = estimateReadingTime(post.body || '');
+const cmsEditUrl = `/admin/#/collections/posts/entries/${slug}`;
+---
+
+<VistaLayout
+  title={post.data.title}
+  description={post.data.description || post.data.title}
+  activeTab="post"
+  editUrl={cmsEditUrl}
+>
+  <ArticleTocSidebar slot="sidebar" headings={headings} prevPost={prevPost} nextPost={nextPost} />
+
+  <article class="vista-panel article-pane">
+    <div class="flex flex-wrap justify-between items-center gap-2 pb-2.5 text-[12px]" style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);">
+      <span>
+        当前位置：
+        <a href="/" class="post-link">首页</a>
+        {post.data.tags[0] && (
+          <>
+            {' > '}
+            <a href={`/tags/${encodeURIComponent(post.data.tags[0])}/`} class="post-link">#{post.data.tags[0]}</a>
+          </>
+        )}
+        {' > '}正文
+      </span>
+      <span class="font-vista-mono" style="color: var(--text-dim);">阅读约 {readMinutes} 分钟</span>
+    </div>
+
+    <header class="space-y-2.5">
+      <h1 class="font-vista-serif m-0 text-[24px] sm:text-[26px] font-bold leading-snug" style="color: var(--text-heading);">
+        {post.data.title}
+      </h1>
+      <div
+        class="font-vista-mono flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-[12px] rounded"
+        style="background: var(--code-bg); border: 1px solid var(--border-subtle); color: var(--text-muted);"
+      >
+        <span>Author: <strong style="color: var(--accent-cyan);">{site.author}</strong></span>
+        <span>Date: {formatDate(post.data.pubDate)}</span>
+        {post.data.updatedDate && formatDate(post.data.updatedDate) !== formatDate(post.data.pubDate) && (
+          <span>Updated: {formatDate(post.data.updatedDate)}</span>
+        )}
+        <span>Format: Markdown</span>
+        {post.data.tags.length > 0 && (
+          <span>
+            Tags:{' '}
+            {post.data.tags.map((t) => (
+              <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-pill">#{t}</a>
+            ))}
+          </span>
+        )}
+      </div>
+    </header>
+
+    <div class="prose-vista">
+      <Content />
+    </div>
+
+    <div class="flex flex-wrap justify-between items-center gap-3 pt-4 mt-2" style="border-top: 1px dashed var(--border-dashed);">
+      <div class="flex flex-wrap gap-2 text-[12.5px]">
+        {prevPost && (
+          <a href={getPostUrl(prevPost)} class="gloss-pill">« 上一篇：{prevPost.data.title}</a>
+        )}
+        {nextPost && (
+          <a href={getPostUrl(nextPost)} class="gloss-pill">下一篇：{nextPost.data.title} »</a>
+        )}
+      </div>
+      <a href={cmsEditUrl} class="gloss-pill gloss-pill-emerald">✎ 在 /admin 编辑此文</a>
+    </div>
+
+    <RetroBadges />
+  </article>
+</VistaLayout>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('.prose-vista pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+      const lang = pre.getAttribute('data-language') || 'text';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper';
+      const header = document.createElement('div');
+      header.className = 'code-block-header';
+      const label = document.createElement('span');
+      label.textContent = lang;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.textContent = '[复制代码]';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = '[已复制 ✓]';
+          setTimeout(() => { btn.textContent = '[复制代码]'; }, 1600);
+        } catch {
+          btn.textContent = '[复制失败]';
+        }
+      });
+      header.appendChild(label);
+      header.appendChild(btn);
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
+    });
+  })();
+</script>

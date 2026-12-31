@@ -1,0 +1,94 @@
+backend:
+  name: github
+  repo: dr34mch41/dr34mch41.github.io
+  branch: main
+  # 如需免 Token 的 GitHub OAuth 一键登录，部署 sveltia/sveltia-cms-auth Cloudflare Worker 后取消下方注释：
+  # base_url: https://your-oauth-worker.your-subdomain.workers.dev
+
+site_url: https://dr34mch41.github.io
+display_url: https://dr34mch41.github.io
+locale: zh-CN
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: 博客文章
+    label_singular: 文章
+    folder: src/content/posts
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} ({{pubDate | date("YYYY-MM-DD")}})'
+    sortable_fields: ['pubDate', 'title']
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - { label: 发布日期, name: pubDate, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss+08:00', date_format: 'YYYY-MM-DD', time_format: 'HH:mm' }
+      - { label: 更新日期, name: updatedDate, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss+08:00', required: false }
+      - { label: 摘要, name: description, widget: text, required: false }
+      - { label: 标签, name: tags, widget: list, default: [], allow_add: true }
+      - label: 徽章标记
+        name: badge
+        widget: select
+        required: false
+        default: ''
+        options:
+          - { label: 无, value: '' }
+          - { label: NEW, value: 'NEW' }
+          - { label: HOT, value: 'HOT' }
+          - { label: PIN (置顶), value: 'PIN' }
+      - { label: 封面图, name: cover, widget: image, required: false }
+      - { label: 草稿, name: draft, widget: boolean, default: false }
+      - { label: Markdown 正文, name: body, widget: markdown }
+
+  - name: pages
+    label: 独立页面
+    files:
+      - name: about
+        label: 关于我 (About Me)
+        file: src/content/pages/about.md
+        fields:
+          - { label: 页面标题, name: title, widget: string }
+          - { label: 副标题, name: subtitle, widget: string, required: false }
+          - { label: 更新日期, name: updatedDate, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss+08:00', required: false }
+          - { label: Markdown 正文, name: body, widget: markdown }
+
+  - name: site
+    label: 站点配置与公告
+    files:
+      - name: config
+        label: 全局配置 (site.json)
+        file: src/data/site.json
+        fields:
+          - { label: 站点标题, name: title, widget: string }
+          - { label: 副标题, name: subtitle, widget: string }
+          - { label: 作者名, name: author, widget: string }
+          - { label: 用户名/Handle, name: handle, widget: string }
+          - { label: 站点地址, name: siteUrl, widget: string }
+          - { label: 首页公告, name: notice, widget: text }
+          - { label: 状态徽章文字, name: statusText, widget: string }
+          - { label: 系统标语, name: systemLabel, widget: string }
+          - { label: 联系邮箱, name: email, widget: string }
+          - label: WMP11 歌单
+            name: playlist
+            widget: list
+            fields:
+              - { label: 曲目名, name: title, widget: string }
+              - { label: 专辑/备注, name: artist, widget: string }
+              - { label: 时长, name: duration, widget: string }
+          - label: 底部 88×31 徽章
+            name: badges
+            widget: list
+            fields:
+              - { label: 文字, name: label, widget: string }
+              - { label: 背景色, name: bg, widget: string }
+              - { label: 边框色, name: border, widget: string }
+              - { label: 文字色, name: color, widget: string }
+          - label: 外部链接
+            name: links
+            widget: list
+            fields:
+              - { label: 显示名称, name: label, widget: string }
+              - { label: URL, name: url, widget: string }

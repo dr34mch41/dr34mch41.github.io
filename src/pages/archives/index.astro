@@ -1,0 +1,65 @@
+---
+import VistaLayout from '../../layouts/VistaLayout.astro';
+import ExplorerSidebar from '../../components/ExplorerSidebar.astro';
+import RetroBadges from '../../components/RetroBadges.astro';
+import { getPublishedPosts, getPostUrl, formatDate } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+
+const grouped = new Map<string, typeof posts>();
+for (const post of posts) {
+  const ym = `${post.data.pubDate.getFullYear()} 年 ${String(post.data.pubDate.getMonth() + 1).padStart(2, '0')} 月`;
+  const arr = grouped.get(ym) ?? [];
+  arr.push(post);
+  grouped.set(ym, arr);
+}
+const groups = Array.from(grouped.entries());
+---
+
+<VistaLayout title="文章归档" description="按时间归档的全部技术笔记" activeTab="archives">
+  <ExplorerSidebar slot="sidebar" posts={posts} />
+
+  <main class="vista-panel vista-main">
+    <div class="hero-row">
+      <div>
+        <h1 class="hero-title">文章归档 (Archives)</h1>
+        <div class="hero-sub">按时间轴索引 · 共收录 {posts.length} 篇 Markdown 文章</div>
+      </div>
+      <a href="/rss.xml" class="status-chip" style="text-decoration:none;">RSS 2.0</a>
+    </div>
+
+    <div class="space-y-4">
+      {groups.map(([ym, list]) => (
+        <section>
+          <div class="vista-panel-header rounded-t" style="border: 1px solid var(--panel-border); border-bottom: none;">
+            <span>🗂️ {ym}</span>
+            <span class="font-vista-mono text-[11px]">{list.length} 篇</span>
+          </div>
+          <div class="table-wrap" style="border-radius: 0 0 4px 4px;">
+            <table class="vista-table">
+              <tbody>
+                {list.map((post) => (
+                  <tr>
+                    <td class="font-vista-mono text-[12px]" style="width: 112px; color: var(--text-muted);">
+                      {formatDate(post.data.pubDate)}
+                    </td>
+                    <td>
+                      <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
+                    </td>
+                    <td style="width: 130px; text-align: right;">
+                      {post.data.tags.map((t) => (
+                        <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-pill">#{t}</a>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <RetroBadges />
+  </main>
+</VistaLayout>
