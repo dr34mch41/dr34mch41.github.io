@@ -8,14 +8,14 @@ const posts = await getPublishedPosts();
 const tagCounts = getTagCounts(posts);
 ---
 
-<VistaLayout title="标签目录" description="按标签浏览全部文章" activeTab="tags">
+<VistaLayout title="标签" description="按标签浏览全部文章" activeTab="tags">
   <ExplorerSidebar slot="sidebar" posts={posts} />
 
-  <main class="vista-panel vista-main">
+  <main class="d2-panel d2-main">
     <div class="hero-row">
       <div>
-        <h1 class="hero-title">标签目录 (Tags)</h1>
-        <div class="hero-sub">共 {tagCounts.length} 个标签 · {posts.length} 篇文章</div>
+        <h1 class="hero-title">标签目录 <span class="hero-subtitle-slash">// tags</span></h1>
+        <div class="hero-sub">{tagCounts.length} TAGS · {posts.length} POSTS</div>
       </div>
     </div>
 
@@ -23,11 +23,11 @@ const tagCounts = getTagCounts(posts);
       {tagCounts.map(({ tag, count }) => (
         <a
           href={`/tags/${encodeURIComponent(tag)}/`}
-          class="vista-panel p-4 no-underline flex items-center justify-between transition"
-          style="color: var(--text-primary);"
+          class="d2-panel p-4 no-underline flex items-center justify-between font-d2-mono"
+          style="color: var(--text-heading);"
         >
-          <span class="font-semibold" style="color: var(--link-color);">📁 #{tag}</span>
-          <span class="tag-pill">{count} 篇</span>
+          <span>{tag}/</span>
+          <span class="tag-chip">{String(count).padStart(2, '0')}</span>
         </a>
       ))}
     </div>

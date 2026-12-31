@@ -12,104 +12,96 @@ const tagCounts = getTagCounts(posts);
 <VistaLayout title={site.title} activeTab="home">
   <ExplorerSidebar slot="sidebar" posts={posts} />
 
-  <main class="vista-panel vista-main">
+  <main class="d2-panel d2-main">
     <div class="hero-row">
       <div>
-        <h1 class="hero-title">{site.title}</h1>
-        <div class="hero-sub">
-          {site.subtitle} · SYSTEM: {site.systemLabel} · AUTHOR: {site.author}
-        </div>
+        <h1 class="hero-title">
+          {site.title}<span class="hero-subtitle-slash">// {site.subtitle}</span>
+        </h1>
+        <div class="hero-sub">{site.systemLabel}</div>
       </div>
-      <span class="status-chip">{site.statusText}</span>
+      <span class="metal-btn" style="font-size:11px;color:var(--text-heading);">
+        {posts.length} POSTS · {tagCounts.length} TAGS
+      </span>
     </div>
 
-    <div class="notice-box">
-      <strong style="color: var(--accent-cyan);">[站长公告]</strong> {site.notice}
+    <div class="term-notice">
+      <span style="color: var(--accent-emerald);">$</span> motd: {site.notice}
     </div>
 
-    <!-- Quick Filter & Search Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5" id="post-search">
+    <!-- Filter & Search -->
+    <div class="flex flex-wrap items-center justify-between gap-2" id="post-search">
       <div class="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          class="tag-pill filter-tag-btn active-filter"
+          class="tag-chip filter-tag-btn"
           data-filter-tag=""
-          style="cursor:pointer;border-color:var(--accent-cyan);font-weight:700;"
+          style="cursor:pointer;border-color:var(--accent-emerald);color:var(--accent-emerald-bright);"
         >
-          全部 ({posts.length})
+          ALL ({posts.length})
         </button>
         {tagCounts.map(({ tag, count }) => (
           <button
             type="button"
-            class="tag-pill filter-tag-btn"
+            class="tag-chip filter-tag-btn"
             data-filter-tag={tag}
             style="cursor:pointer;"
           >
-            #{tag} ({count})
+            {tag} ({count})
           </button>
         ))}
       </div>
       <input
         type="search"
         id="search-input"
-        placeholder="输入关键词快速筛选..."
+        placeholder="grep keyword..."
         aria-label="搜索文章"
-        style="background: var(--code-bg); border: 1px solid var(--panel-border); border-radius: 3px; padding: 4px 10px; font-size: 12px; color: var(--text-primary); min-width: 190px; font-family: var(--font-mono);"
+        style="background: var(--code-bg); border: 1px solid #262c36; border-radius: 2px; padding: 4px 10px; font-size: 11.5px; color: var(--text-primary); min-width: 180px; font-family: var(--font-mono);"
       />
     </div>
 
-    <!-- Explorer Table -->
-    <section>
-      <div class="flex flex-wrap justify-between items-center mb-2 text-[12.5px] gap-2">
-        <strong style="color: var(--panel-header-text);">◆ 最新文档列表 (Index of /posts)</strong>
-        <span id="post-count-label" class="font-vista-mono text-[11px]" style="color: var(--text-dim);">
-          按发布日期倒序 · 共 {posts.length} 篇技术笔记
-        </span>
-      </div>
-
-      <div class="table-wrap">
-        <table class="vista-table">
-          <thead>
-            <tr>
-              <th>文档名称</th>
-              <th style="width: 130px;">标签</th>
-              <th style="width: 115px;">发布日期</th>
+    <!-- D2 4-Column File Index Table -->
+    <div class="table-wrap">
+      <table class="d2-table">
+        <thead>
+          <tr>
+            <th style="width: 108px;">DATE</th>
+            <th>TITLE</th>
+            <th style="width: 115px;">TAG</th>
+            <th style="width: 72px;">TYPE</th>
+          </tr>
+        </thead>
+        <tbody id="posts-tbody">
+          {posts.map((post) => (
+            <tr
+              class="post-row"
+              data-title={post.data.title.toLowerCase()}
+              data-desc={post.data.description.toLowerCase()}
+              data-tags={post.data.tags.join(',')}
+            >
+              <td class="font-d2-mono text-[12px]" style="color: var(--text-dim); white-space: nowrap;">
+                {formatDate(post.data.pubDate)}
+              </td>
+              <td>
+                <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
+                {post.data.badge === 'NEW' && <span class="badge-latest">LATEST</span>}
+                {post.data.badge === 'HOT' && <span class="badge-hot">HOT</span>}
+                {post.data.badge === 'PIN' && <span class="badge-latest" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.12);">PIN</span>}
+              </td>
+              <td>
+                {post.data.tags.map((t) => (
+                  <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
+                ))}
+              </td>
+              <td class="font-d2-mono text-[12px]" style="color: var(--text-faint);">.md</td>
             </tr>
-          </thead>
-          <tbody id="posts-tbody">
-            {posts.map((post) => (
-              <tr
-                class="post-row"
-                data-title={post.data.title.toLowerCase()}
-                data-desc={post.data.description.toLowerCase()}
-                data-tags={post.data.tags.join(',')}
-              >
-                <td>
-                  <span class="post-row-title">
-                    <span class="post-diamond" aria-hidden="true">◈</span>
-                    <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
-                    {post.data.badge === 'NEW' && <span class="badge-new">NEW</span>}
-                    {post.data.badge === 'HOT' && <span class="badge-hot">HOT</span>}
-                    {post.data.badge === 'PIN' && <span class="badge-new" style="border-color:#38bdf8;color:#7dd3fc;background:#0c2a44;">PIN</span>}
-                  </span>
-                </td>
-                <td>
-                  {post.data.tags.map((t) => (
-                    <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-pill">#{t}</a>
-                  ))}
-                </td>
-                <td class="font-vista-mono text-[12px]" style="color: var(--text-muted); white-space: nowrap;">
-                  {formatDate(post.data.pubDate)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p id="no-match-msg" class="text-[12.5px] py-4 text-center" style="color: var(--text-dim); display: none;">
-        没有找到匹配的文章，试试清空筛选条件。
-      </p>
-    </section>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p id="no-match-msg" class="font-d2-mono text-[12px] py-3 text-center" style="color: var(--text-dim); display: none;">
+      [0 matches] 未找到匹配文档，请清空筛选条件。
+    </p>
 
     <RetroBadges />
   </main>
@@ -120,7 +112,6 @@ const tagCounts = getTagCounts(posts);
     const input = document.getElementById('search-input');
     const buttons = document.querySelectorAll('.filter-tag-btn');
     const rows = document.querySelectorAll('.post-row');
-    const countLabel = document.getElementById('post-count-label');
     const noMatch = document.getElementById('no-match-msg');
     let selectedTag = '';
 
@@ -137,11 +128,6 @@ const tagCounts = getTagCounts(posts);
         row.style.display = show ? '' : 'none';
         if (show) visible++;
       });
-      if (countLabel) {
-        countLabel.textContent = selectedTag || q
-          ? `筛选结果 · 显示 ${visible} / ${rows.length} 篇`
-          : `按发布日期倒序 · 共 ${rows.length} 篇技术笔记`;
-      }
       if (noMatch) {
         noMatch.style.display = visible === 0 ? 'block' : 'none';
       }
@@ -152,10 +138,10 @@ const tagCounts = getTagCounts(posts);
         selectedTag = btn.getAttribute('data-filter-tag') || '';
         buttons.forEach((b) => {
           b.style.borderColor = '';
-          b.style.fontWeight = '';
+          b.style.color = '';
         });
-        btn.style.borderColor = 'var(--accent-cyan)';
-        btn.style.fontWeight = '700';
+        btn.style.borderColor = 'var(--accent-emerald)';
+        btn.style.color = 'var(--accent-emerald-bright)';
         applyFilter();
       });
     });

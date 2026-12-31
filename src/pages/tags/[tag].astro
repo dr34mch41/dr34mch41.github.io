@@ -20,43 +20,42 @@ export async function getStaticPaths() {
 const { tag, allPosts, filteredPosts } = Astro.props;
 ---
 
-<VistaLayout title={`标签：#${tag}`} description={`包含标签 #${tag} 的文章列表`} activeTab="tags">
+<VistaLayout title={`标签：${tag}`} description={`包含标签 ${tag} 的文章列表`} activeTab="tags">
   <ExplorerSidebar slot="sidebar" posts={allPosts} activeTag={tag} />
 
-  <main class="vista-panel vista-main">
+  <main class="d2-panel d2-main">
     <div class="hero-row">
       <div>
-        <h1 class="hero-title">📁 #{tag}</h1>
-        <div class="hero-sub">标签目录 · 共 {filteredPosts.length} 篇文章</div>
+        <h1 class="hero-title font-d2-mono">/{tag} <span class="hero-subtitle-slash">// {filteredPosts.length} files</span></h1>
+        <div class="hero-sub">FILTERED TAG DIRECTORY</div>
       </div>
-      <a href="/tags/" class="gloss-pill">« 返回全部标签</a>
+      <a href="/tags/" class="metal-btn">« ~/tags</a>
     </div>
 
     <div class="table-wrap">
-      <table class="vista-table">
+      <table class="d2-table">
         <thead>
           <tr>
-            <th>文档名称</th>
-            <th style="width: 115px;">发布日期</th>
+            <th style="width: 108px;">DATE</th>
+            <th>TITLE</th>
+            <th style="width: 68px;">TYPE</th>
           </tr>
         </thead>
         <tbody>
           {filteredPosts.map((post) => (
             <tr>
+              <td class="font-d2-mono text-[12px]" style="color: var(--text-dim); white-space: nowrap;">
+                {formatDate(post.data.pubDate)}
+              </td>
               <td>
-                <span class="post-row-title">
-                  <span class="post-diamond" aria-hidden="true">◈</span>
-                  <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
-                </span>
+                <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
                 {post.data.description && (
                   <div class="text-[12px] mt-1" style="color: var(--text-dim);">
                     {post.data.description}
                   </div>
                 )}
               </td>
-              <td class="font-vista-mono text-[12px]" style="color: var(--text-muted); white-space: nowrap;">
-                {formatDate(post.data.pubDate)}
-              </td>
+              <td class="font-d2-mono text-[12px]" style="color: var(--text-faint);">.md</td>
             </tr>
           ))}
         </tbody>

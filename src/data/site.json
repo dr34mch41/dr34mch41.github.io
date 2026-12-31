@@ -4,51 +4,45 @@
   "author": "ChaiQinZheng",
   "handle": "dr34mch41",
   "siteUrl": "https://dr34mch41.github.io",
-  "notice": "欢迎来到 dr34mch41的部落阁。经典双栏目录结构搭配 2007 Windows Vista 黑曜石半透明玻璃质感与柔和极光底色；所有文章以 Markdown 驱动，点击右上角 /admin 即可在线写作与上传图片。",
-  "statusText": "AERO GLASS: ON",
-  "systemLabel": "WINDOWS VISTA ULTIMATE DARK",
+  "notice": "极简纯黑熏黑玻璃外壳 + 锐利等宽索引。保留 2007 暗黑硬件与金属拉丝玻璃质感，所有文章以 Markdown 驱动，点击右上角 /admin 即可在线写作与上传图片。",
+  "statusText": "STEALTH OBSIDIAN",
+  "systemLabel": "SMOKED GLASS EDITION · NO DISTRACTIONS · PURE MARKDOWN ARCHIVE",
   "email": "ktdc.uscp@gmail.com",
   "playlist": [
     {
+      "title": "midnight_coding.mp3",
+      "artist": "192 KBPS",
+      "duration": "02:14"
+    },
+    {
       "title": "夜曲 - 周杰伦.mp3",
-      "artist": "十一月的萧邦 (2005)",
+      "artist": "320 KBPS",
       "duration": "03:46"
     },
     {
       "title": "七里香 - 周杰伦.mp3",
-      "artist": "七里香 (2004)",
+      "artist": "320 KBPS",
       "duration": "04:59"
-    },
-    {
-      "title": "晴天 - 周杰伦.mp3",
-      "artist": "叶惠美 (2003)",
-      "duration": "04:29"
     }
   ],
   "badges": [
     {
-      "label": "VISTA AERO DARK",
-      "bg": "#0a1c30",
-      "border": "#2563eb",
-      "color": "#93c5fd"
+      "label": "[ASTRO]",
+      "bg": "#0a0c10",
+      "border": "#262c36",
+      "color": "#64748b"
     },
     {
-      "label": "SVELTIA CMS",
-      "bg": "#05241c",
-      "border": "#10b981",
-      "color": "#6ee7b7"
+      "label": "[SVELTIA_CMS]",
+      "bg": "#0a0c10",
+      "border": "#1e4d3c",
+      "color": "#34d399"
     },
     {
-      "label": "ASTRO 5",
-      "bg": "#1c132e",
-      "border": "#8b5cf6",
-      "color": "#c4b5fd"
-    },
-    {
-      "label": "RSS 2.0",
-      "bg": "#21180a",
-      "border": "#d97706",
-      "color": "#fcd34d"
+      "label": "[GITHUB_PAGES]",
+      "bg": "#0a0c10",
+      "border": "#262c36",
+      "color": "#64748b"
     }
   ],
   "links": [

@@ -6,26 +6,25 @@ import { getPublishedPosts } from '../utils/posts';
 const posts = await getPublishedPosts();
 ---
 
-<VistaLayout title="HTTP 404 — 无法显示该网页" activeTab="home">
+<VistaLayout title="404 Not Found" activeTab="home">
   <ExplorerSidebar slot="sidebar" posts={posts} />
 
-  <main class="vista-panel vista-main">
+  <main class="d2-panel d2-main">
     <div class="hero-row">
       <div>
-        <h1 class="hero-title">⚠ Internet Explorer 无法显示该网页 (HTTP 404)</h1>
-        <div class="hero-sub">ERROR_FILE_NOT_FOUND · 可能是旧版 Hexo 编码链接已迁移</div>
+        <h1 class="hero-title font-d2-mono">ERR_404 <span class="hero-subtitle-slash">// PAGE NOT FOUND</span></h1>
+        <div class="hero-sub">可能是旧版 Hexo 编码路径已迁移至规范英文 slug</div>
       </div>
     </div>
 
-    <div class="notice-box space-y-2">
-      <p class="m-0">你访问的页面不存在，或已迁移到新的规范化 URL 路径。</p>
-      <p class="m-0 font-vista-mono text-[12px]">建议操作：返回首页检索，或在全部归档中按日期查找。</p>
+    <div class="term-notice">
+      <span style="color: #ef4444;">$</span> status: 请求的路径不存在，请返回索引页或通过归档查找。
     </div>
 
     <div class="flex flex-wrap gap-2">
-      <a href="/" class="gloss-pill">🏠 返回首页</a>
-      <a href="/archives/" class="gloss-pill">📂 查看文章归档</a>
-      <a href="/tags/" class="gloss-pill">🏷️ 浏览标签目录</a>
+      <a href="/" class="metal-btn">~/index</a>
+      <a href="/archives/" class="metal-btn">~/archives</a>
+      <a href="/tags/" class="metal-btn">~/tags</a>
     </div>
   </main>
 </VistaLayout>

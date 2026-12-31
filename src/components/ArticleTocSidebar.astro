@@ -13,21 +13,23 @@ const { headings, prevPost = null, nextPost = null } = Astro.props;
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-<aside class="vista-sidebar" aria-label="文章目录">
-  <div class="vista-panel flex flex-col">
-    <div class="vista-panel-header">
-      <span>📑 文章目录 (TOC)</span>
-      <span class="font-vista-mono text-[10px]" style="color: var(--accent-cyan);">CHM</span>
+<aside class="d2-sidebar" aria-label="文章目录">
+  <div class="d2-panel flex flex-col">
+    <div class="d2-panel-hdr">
+      <span>OUTLINE</span>
+      <span style="color: var(--accent-emerald);">● TOC</span>
     </div>
-    <nav class="p-3 text-[12.5px] leading-7">
+    <nav class="p-3 text-[12px] leading-7 font-d2-mono">
       {tocHeadings.length > 0 ? (
         <ul class="list-none m-0 p-0 space-y-1">
           {tocHeadings.map((h) => (
-            <li style={`padding-left: ${(h.depth - 2) * 14}px;`}>
+            <li style={`padding-left: ${(h.depth - 2) * 12}px;`}>
               <a
                 href={`#${h.slug}`}
-                class="toc-item block px-1.5 py-0.5 rounded no-underline truncate"
-                style="color: var(--text-muted);"
+                class="block px-2 py-0.5 no-underline truncate"
+                style="color: var(--text-muted); border-left: 2px solid transparent;"
+                onmouseover="this.style.color='#f8fafc';this.style.borderLeftColor='#10b981';"
+                onmouseout="this.style.color='';this.style.borderLeftColor='transparent';"
                 title={h.text}
               >
                 {h.text}
@@ -36,32 +38,30 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           ))}
         </ul>
       ) : (
-        <p class="m-0 text-[12px]" style="color: var(--text-dim);">本文暂无多级标题目录。</p>
+        <p class="m-0 text-[11.5px]" style="color: var(--text-dim);">NO SUBHEADINGS</p>
       )}
     </nav>
 
-    <div class="p-3 text-[12px] leading-7" style="border-top: 1px dashed var(--border-dashed);">
-      <a href="/" style="color: var(--link-color); text-decoration: underline; display: block;">
-        « 返回首页文章列表
-      </a>
+    <div class="p-3 text-[11.5px] leading-7 font-d2-mono" style="border-top: 1px solid var(--border-subtle);">
+      <a href="/" class="post-link" style="display: inline-block;">« ~/index</a>
       {prevPost && (
         <a
           href={getPostUrl(prevPost)}
-          class="block truncate mt-1"
+          class="block truncate mt-2"
           style="color: var(--text-muted); text-decoration: none;"
           title={prevPost.data.title}
         >
-          上一篇：{prevPost.data.title}
+          ← {prevPost.data.title}
         </a>
       )}
       {nextPost && (
         <a
           href={getPostUrl(nextPost)}
-          class="block truncate mt-0.5"
+          class="block truncate mt-1"
           style="color: var(--text-muted); text-decoration: none;"
           title={nextPost.data.title}
         >
-          下一篇：{nextPost.data.title}
+          → {nextPost.data.title}
         </a>
       )}
     </div>

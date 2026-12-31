@@ -8,7 +8,7 @@ const posts = await getPublishedPosts();
 
 const grouped = new Map<string, typeof posts>();
 for (const post of posts) {
-  const ym = `${post.data.pubDate.getFullYear()} 年 ${String(post.data.pubDate.getMonth() + 1).padStart(2, '0')} 月`;
+  const ym = `${post.data.pubDate.getFullYear()}-${String(post.data.pubDate.getMonth() + 1).padStart(2, '0')}`;
   const arr = grouped.get(ym) ?? [];
   arr.push(post);
   grouped.set(ym, arr);
@@ -16,41 +16,42 @@ for (const post of posts) {
 const groups = Array.from(grouped.entries());
 ---
 
-<VistaLayout title="文章归档" description="按时间归档的全部技术笔记" activeTab="archives">
+<VistaLayout title="归档" description="按时间归档的全部技术笔记" activeTab="archives">
   <ExplorerSidebar slot="sidebar" posts={posts} />
 
-  <main class="vista-panel vista-main">
+  <main class="d2-panel d2-main">
     <div class="hero-row">
       <div>
-        <h1 class="hero-title">文章归档 (Archives)</h1>
-        <div class="hero-sub">按时间轴索引 · 共收录 {posts.length} 篇 Markdown 文章</div>
+        <h1 class="hero-title">文章归档 <span class="hero-subtitle-slash">// archives</span></h1>
+        <div class="hero-sub">CHRONOLOGICAL INDEX · {posts.length} MARKDOWN FILES</div>
       </div>
-      <a href="/rss.xml" class="status-chip" style="text-decoration:none;">RSS 2.0</a>
+      <a href="/rss.xml" class="metal-btn" style="font-size:11px;">RSS 2.0</a>
     </div>
 
     <div class="space-y-4">
       {groups.map(([ym, list]) => (
         <section>
-          <div class="vista-panel-header rounded-t" style="border: 1px solid var(--panel-border); border-bottom: none;">
-            <span>🗂️ {ym}</span>
-            <span class="font-vista-mono text-[11px]">{list.length} 篇</span>
+          <div class="d2-panel-hdr" style="border: 1px solid #212630; border-bottom: none;">
+            <span>{ym}</span>
+            <span style="color: var(--accent-emerald);">{String(list.length).padStart(2, '0')} FILES</span>
           </div>
-          <div class="table-wrap" style="border-radius: 0 0 4px 4px;">
-            <table class="vista-table">
+          <div class="table-wrap">
+            <table class="d2-table">
               <tbody>
                 {list.map((post) => (
                   <tr>
-                    <td class="font-vista-mono text-[12px]" style="width: 112px; color: var(--text-muted);">
+                    <td class="font-d2-mono text-[12px]" style="width: 108px; color: var(--text-dim);">
                       {formatDate(post.data.pubDate)}
                     </td>
                     <td>
                       <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
                     </td>
-                    <td style="width: 130px; text-align: right;">
+                    <td style="width: 120px; text-align: right;">
                       {post.data.tags.map((t) => (
-                        <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-pill">#{t}</a>
+                        <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
                       ))}
                     </td>
+                    <td class="font-d2-mono text-[12px]" style="width: 60px; color: var(--text-faint);">.md</td>
                   </tr>
                 ))}
               </tbody>

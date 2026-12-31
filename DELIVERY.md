@@ -19,7 +19,7 @@
 | 模块 | 选型 | 说明 |
 | :--- | :--- | :--- |
 | 静态站点框架 | **Astro 5** (`^5.7.0`) | Content Layer API + 强类型 Zod Schema + Shiki (`tokyo-night`) 语法高亮 + 极速静态构建 |
-| 样式体系 | **Tailwind CSS v4** + 定制 CSS Token | 默认 **方案 D（Windows Vista Ultimate 暗黑玻璃 / Aero Obsidian + IE7）**，内置一键切换 **方案 B（WinXP / IE6 经典浅色）**（`localStorage` 持久化） |
+| 样式体系 | **Tailwind CSS v4** + 定制 CSS Token | 默认 **方案 D2（纯黑熏黑极客风 · Carbon & Smoked Obsidian）**，内置一键切换 **方案 B（WinXP / IE6 经典浅色）**（`localStorage` 持久化） |
 | 订阅与 SEO | `@astrojs/rss` + `@astrojs/sitemap` | 自动生成 `/rss.xml`、`/sitemap-index.xml`、Canonical 与 OpenGraph Meta |
 | 在线编辑后台 | **Sveltia CMS**（部署在 `/admin`） | 纯静态托管，支持 GitHub Fine-grained PAT（立即可用）或 Cloudflare Workers OAuth |
 | 自动部署 | **GitHub Actions** (`withastro/action@v3` + `actions/deploy-pages@v4`) | 推送 `main` 或通过 `/admin` 发布文章后自动构建并部署到 GitHub Pages |
@@ -56,7 +56,7 @@ dr34mch41.github.io/
 ├── package.json                   # 依赖与脚本 (dev / build / preview / check)
 ├── DELIVERY.md                    # 本交付文档
 ├── public/
-│   ├── favicon.svg                # Vista 晶球图标
+│   ├── favicon.svg                # 熏黑翡翠 `>_` 图标
 │   ├── admin/
 │   │   ├── index.html             # Sveltia CMS 入口页面 (/admin)
 │   │   └── config.yml             # GitHub 后端、文章/页面/站点配置与图库路径
@@ -70,14 +70,14 @@ dr34mch41.github.io/
     ├── content/
     │   ├── posts/*.md             # 12 篇迁移后的 Markdown 技术文章
     │   └── pages/about.md         # 关于我页面
-    ├── data/site.json             # 站名/副标题/公告/歌单/徽章/链接（可在 /admin 编辑）
-    ├── styles/global.css          # Vista 暗黑玻璃 + IE6 经典浅色双皮肤样式
+    ├── data/site.json             # 站名/副标题/公告/AUDIO.DEC 歌单/徽章/链接（可在 /admin 编辑）
+    ├── styles/global.css          # D2 纯黑熏黑玻璃 + IE6 经典浅色双皮肤样式
     ├── utils/posts.ts             # 文章排序、slug、阅读时长与标签统计工具
-    ├── layouts/VistaLayout.astro  # IE7/Vista 玻璃外壳、地址栏、标签页、任务栏与换肤器
+    ├── layouts/VistaLayout.astro  # 熏黑玻璃外壳、地址栏、Unix 标签页、任务栏与换肤器
     ├── components/
-    │   ├── ExplorerSidebar.astro  # 左侧目录树、交互式 WMP11 歌单挂件、统计条
-    │   ├── ArticleTocSidebar.astro# 文章页左侧 CHM 目录树（TOC）与上下篇
-    │   └── RetroBadges.astro      # 底部 88×31 暗黑徽章与 RSS 入口
+    │   ├── ExplorerSidebar.astro  # 左侧 DIRECTORY 目录树、AUDIO.DEC 示波器挂件、状态面板
+    │   ├── ArticleTocSidebar.astro# 文章页左侧 OUTLINE 目录（TOC）与上下篇
+    │   └── RetroBadges.astro      # 底部等宽极客徽章与 RSS 入口
     └── pages/
         ├── index.astro            # 首页（含实时关键词检索与标签筛选）
         ├── posts/[slug].astro     # 文章详情页（含复制代码、图片灯箱、/admin 直达编辑）
@@ -139,8 +139,8 @@ gh run watch   # 等待最新运行变为 completed / success
 
 部署完成后逐项检查：
 
-- [ ] `https://dr34mch41.github.io/` 正常显示 Vista 暗黑玻璃首页与 12 篇文章列表
-- [ ] 点击「⇄ 一键切回 IE6 浅色经典」能正常切换并刷新后保持记忆
+- [ ] `https://dr34mch41.github.io/` 正常显示 D2 纯黑熏黑玻璃首页与 12 篇文章列表（`DATE | TITLE | TAG | TYPE`）
+- [ ] 点击「THEME: OBSIDIAN_DARK [SWITCH TO IE6]」能正常切换并刷新后保持记忆
 - [ ] 搜索框与标签筛选按钮实时生效
 - [ ] 打开 `https://dr34mch41.github.io/posts/2026-02-13-python-ctk-env-debug/` 检查 Shiki 代码高亮、复制代码按钮、TOC 目录与 `/images/pyctktest.png` 配图
 - [ ] 打开 `https://dr34mch41.github.io/posts/2026-02-14-python-ctk-notes-1/` 检查 `/images/pyctk1-1.png` 与 `/images/pyctk1-2.gif`
@@ -161,7 +161,7 @@ gh run watch   # 等待最新运行变为 completed / success
 5. 之后可在网页里直接：
    - 新建/编辑/删除 **博客文章**（Markdown + 拖拽上传图片到 `public/images/uploads/`）
    - 编辑 **关于我** 页面
-   - 修改 **全局配置与公告**（`src/data/site.json`，含公告文案、WMP11 歌单、88×31 徽章与外链）
+   - 修改 **全局配置与公告**（`src/data/site.json`，含 `$ motd:` 公告文案、`AUDIO.DEC` 歌单、底部徽章与外链）
    - 点击「发布」后会自动 Commit 到 `main`，GitHub Actions 约 30–60 秒后自动更新线上博客。
 
 ### 方案 B（可选）：Cloudflare Workers GitHub OAuth 一键登录

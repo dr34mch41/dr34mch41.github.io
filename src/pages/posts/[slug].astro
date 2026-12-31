@@ -33,61 +33,59 @@ const cmsEditUrl = `/admin/#/collections/posts/entries/${slug}`;
 >
   <ArticleTocSidebar slot="sidebar" headings={headings} prevPost={prevPost} nextPost={nextPost} />
 
-  <article class="vista-panel article-pane">
-    <div class="flex flex-wrap justify-between items-center gap-2 pb-2.5 text-[12px]" style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);">
+  <article class="d2-panel article-pane">
+    <div class="font-d2-mono flex flex-wrap justify-between items-center gap-2 pb-2.5 text-[11.5px]" style="color: var(--text-dim); border-bottom: 1px solid var(--border-subtle);">
       <span>
-        当前位置：
-        <a href="/" class="post-link">首页</a>
+        <a href="/" class="post-link">~</a>
         {post.data.tags[0] && (
           <>
-            {' > '}
-            <a href={`/tags/${encodeURIComponent(post.data.tags[0])}/`} class="post-link">#{post.data.tags[0]}</a>
+            {' / '}
+            <a href={`/tags/${encodeURIComponent(post.data.tags[0])}/`} class="post-link">{post.data.tags[0]}</a>
           </>
         )}
-        {' > '}正文
+        {' / '}{slug}.md
       </span>
-      <span class="font-vista-mono" style="color: var(--text-dim);">阅读约 {readMinutes} 分钟</span>
+      <span>~{readMinutes} min read</span>
     </div>
 
     <header class="space-y-2.5">
-      <h1 class="font-vista-serif m-0 text-[24px] sm:text-[26px] font-bold leading-snug" style="color: var(--text-heading);">
+      <h1 class="m-0 text-[24px] sm:text-[26px] font-bold leading-snug" style="color: var(--text-heading);">
         {post.data.title}
       </h1>
       <div
-        class="font-vista-mono flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-[12px] rounded"
-        style="background: var(--code-bg); border: 1px solid var(--border-subtle); color: var(--text-muted);"
+        class="font-d2-mono flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-[11.5px]"
+        style="background: var(--code-bg); border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent-emerald); color: var(--text-muted);"
       >
-        <span>Author: <strong style="color: var(--accent-cyan);">{site.author}</strong></span>
-        <span>Date: {formatDate(post.data.pubDate)}</span>
+        <span>AUTHOR: <strong style="color: var(--text-heading);">{site.author}</strong></span>
+        <span>DATE: {formatDate(post.data.pubDate)}</span>
         {post.data.updatedDate && formatDate(post.data.updatedDate) !== formatDate(post.data.pubDate) && (
-          <span>Updated: {formatDate(post.data.updatedDate)}</span>
+          <span>UPDATED: {formatDate(post.data.updatedDate)}</span>
         )}
-        <span>Format: Markdown</span>
         {post.data.tags.length > 0 && (
           <span>
-            Tags:{' '}
+            TAG:{' '}
             {post.data.tags.map((t) => (
-              <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-pill">#{t}</a>
+              <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
             ))}
           </span>
         )}
       </div>
     </header>
 
-    <div class="prose-vista">
+    <div class="prose-d2">
       <Content />
     </div>
 
-    <div class="flex flex-wrap justify-between items-center gap-3 pt-4 mt-2" style="border-top: 1px dashed var(--border-dashed);">
-      <div class="flex flex-wrap gap-2 text-[12.5px]">
+    <div class="flex flex-wrap justify-between items-center gap-3 pt-4 mt-2" style="border-top: 1px solid var(--border-subtle);">
+      <div class="flex flex-wrap gap-2 text-[12px]">
         {prevPost && (
-          <a href={getPostUrl(prevPost)} class="gloss-pill">« 上一篇：{prevPost.data.title}</a>
+          <a href={getPostUrl(prevPost)} class="metal-btn">← {prevPost.data.title}</a>
         )}
         {nextPost && (
-          <a href={getPostUrl(nextPost)} class="gloss-pill">下一篇：{nextPost.data.title} »</a>
+          <a href={getPostUrl(nextPost)} class="metal-btn">{nextPost.data.title} →</a>
         )}
       </div>
-      <a href={cmsEditUrl} class="gloss-pill gloss-pill-emerald">✎ 在 /admin 编辑此文</a>
+      <a href={cmsEditUrl} class="metal-btn metal-btn-emerald">✎ edit in /admin</a>
     </div>
 
     <RetroBadges />
@@ -96,7 +94,7 @@ const cmsEditUrl = `/admin/#/collections/posts/entries/${slug}`;
 
 <script is:inline>
   (() => {
-    document.querySelectorAll('.prose-vista pre').forEach((pre) => {
+    document.querySelectorAll('.prose-d2 pre').forEach((pre) => {
       if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
       const lang = pre.getAttribute('data-language') || 'text';
       const wrapper = document.createElement('div');
@@ -108,14 +106,14 @@ const cmsEditUrl = `/admin/#/collections/posts/entries/${slug}`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'copy-code-btn';
-      btn.textContent = '[复制代码]';
+      btn.textContent = '[COPY]';
       btn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(pre.innerText);
-          btn.textContent = '[已复制 ✓]';
-          setTimeout(() => { btn.textContent = '[复制代码]'; }, 1600);
+          btn.textContent = '[COPIED ✓]';
+          setTimeout(() => { btn.textContent = '[COPY]'; }, 1600);
         } catch {
-          btn.textContent = '[复制失败]';
+          btn.textContent = '[ERROR]';
         }
       });
       header.appendChild(label);
