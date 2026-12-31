@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1017" />
+      <stop offset="50%" stop-color="#111822" />
+      <stop offset="100%" stop-color="#070a0f" />
+    </linearGradient>
+    <radialGradient id="glow1" cx="22%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow2" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bg)" />
+  <rect width="1200" height="360" fill="url(#grid)" />
+  <rect width="1200" height="360" fill="url(#glow1)" />
+  <rect width="1200" height="360" fill="url(#glow2)" />
+  <line x1="0" y1="180" x2="1200" y2="180" stroke="#10b981" stroke-opacity="0.12" stroke-dasharray="6 8" />
+  <text x="36" y="42" fill="#64748b" fill-opacity="0.55" font-family="monospace" font-size="13" letter-spacing="2">BANNER_PLACEHOLDER // 1200×360 · REPLACE IN /admin</text>
+</svg>

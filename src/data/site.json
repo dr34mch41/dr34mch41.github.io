@@ -4,27 +4,17 @@
   "author": "ChaiQinZheng",
   "handle": "dr34mch41",
   "siteUrl": "https://dr34mch41.github.io",
-  "notice": "极简纯黑熏黑玻璃外壳 + 锐利等宽索引。保留 2007 暗黑硬件与金属拉丝玻璃质感，所有文章以 Markdown 驱动，点击右上角 /admin 即可在线写作与上传图片。",
-  "statusText": "STEALTH OBSIDIAN",
-  "systemLabel": "SMOKED GLASS EDITION · NO DISTRACTIONS · PURE MARKDOWN ARCHIVE",
-  "email": "ktdc.uscp@gmail.com",
-  "playlist": [
-    {
-      "title": "midnight_coding.mp3",
-      "artist": "192 KBPS",
-      "duration": "02:14"
-    },
-    {
-      "title": "夜曲 - 周杰伦.mp3",
-      "artist": "320 KBPS",
-      "duration": "03:46"
-    },
-    {
-      "title": "七里香 - 周杰伦.mp3",
-      "artist": "320 KBPS",
-      "duration": "04:59"
-    }
-  ],
+  "notice": "欢迎来到 dr34mch41的部落阁。所有文章、公告与个人状态均可通过右上角 /admin 在线编辑。",
+  "statusText": "只作为记录",
+  "systemLabel": "PERSONAL BLOG · MARKDOWN ARCHIVE",
+  "email": "",
+  "nowStatus": {
+    "statusBadge": "ONLINE",
+    "items": [],
+    "showProgress": false,
+    "progressLabel": "",
+    "progress": 0
+  },
   "badges": [
     {
       "label": "[ASTRO]",
@@ -45,22 +35,5 @@
       "color": "#64748b"
     }
   ],
-  "links": [
-    {
-      "label": "GitHub (dr34mch41)",
-      "url": "https://github.com/dr34mch41"
-    },
-    {
-      "label": "Team GitHub (USCP)",
-      "url": "https://github.com/Underground-shit-code-production"
-    },
-    {
-      "label": "HuggingFace (uscp)",
-      "url": "https://huggingface.co/uscp"
-    },
-    {
-      "label": "Email",
-      "url": "mailto:ktdc.uscp@gmail.com"
-    }
-  ]
+  "links": []
 }

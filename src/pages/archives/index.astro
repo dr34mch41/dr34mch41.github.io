@@ -28,38 +28,44 @@ const groups = Array.from(grouped.entries());
       <a href="/rss.xml" class="metal-btn" style="font-size:11px;">RSS 2.0</a>
     </div>
 
-    <div class="space-y-4">
-      {groups.map(([ym, list]) => (
-        <section>
-          <div class="d2-panel-hdr" style="border: 1px solid #212630; border-bottom: none;">
-            <span>{ym}</span>
-            <span style="color: var(--accent-emerald);">{String(list.length).padStart(2, '0')} FILES</span>
-          </div>
-          <div class="table-wrap">
-            <table class="d2-table">
-              <tbody>
-                {list.map((post) => (
-                  <tr>
-                    <td class="font-d2-mono text-[12px]" style="width: 108px; color: var(--text-dim);">
-                      {formatDate(post.data.pubDate)}
-                    </td>
-                    <td>
-                      <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
-                    </td>
-                    <td style="width: 120px; text-align: right;">
-                      {post.data.tags.map((t) => (
-                        <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
-                      ))}
-                    </td>
-                    <td class="font-d2-mono text-[12px]" style="width: 60px; color: var(--text-faint);">.md</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ))}
-    </div>
+    {groups.length > 0 ? (
+      <div class="space-y-4">
+        {groups.map(([ym, list]) => (
+          <section>
+            <div class="d2-panel-hdr" style="border: 1px solid #212630; border-bottom: none;">
+              <span>{ym}</span>
+              <span style="color: var(--accent-emerald);">{String(list.length).padStart(2, '0')} FILES</span>
+            </div>
+            <div class="table-wrap">
+              <table class="d2-table">
+                <tbody>
+                  {list.map((post) => (
+                    <tr>
+                      <td class="font-d2-mono text-[12px]" style="width: 108px; color: var(--text-dim);">
+                        {formatDate(post.data.pubDate)}
+                      </td>
+                      <td>
+                        <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
+                      </td>
+                      <td style="width: 120px; text-align: right;">
+                        {post.data.tags.map((t) => (
+                          <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
+                        ))}
+                      </td>
+                      <td class="font-d2-mono text-[12px]" style="width: 60px; color: var(--text-faint);">.md</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="term-notice text-center py-8">
+        暂无归档文章 · 在 <a href="/admin/" class="post-link">/admin</a> 发布文章后将按年月自动归档。
+      </div>
+    )}
 
     <RetroBadges />
   </main>

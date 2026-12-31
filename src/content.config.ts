@@ -21,6 +21,8 @@ const pages = defineCollection({
     title: z.string(),
     subtitle: z.string().optional(),
     updatedDate: z.coerce.date().optional(),
+    banner: z.string().optional(),
+    avatar: z.string().optional(),
   }),
 });
 

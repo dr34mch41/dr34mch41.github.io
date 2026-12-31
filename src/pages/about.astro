@@ -12,53 +12,84 @@ if (!aboutEntry) {
   throw new Error('Missing src/content/pages/about.md');
 }
 const { Content } = await render(aboutEntry);
+const bannerSrc = aboutEntry.data.banner || '/images/about-banner.svg';
+const avatarSrc = aboutEntry.data.avatar || '';
+const hasBody = Boolean((aboutEntry.body || '').trim());
+const links = site.links ?? [];
 ---
 
 <VistaLayout
   title={aboutEntry.data.title}
-  description={aboutEntry.data.subtitle || '关于博主与环境'}
+  description={aboutEntry.data.subtitle || `${site.title} — 关于我`}
   activeTab="about"
   editUrl="/admin/#/collections/pages/entries/about"
 >
   <ExplorerSidebar slot="sidebar" posts={posts} />
 
   <main class="d2-panel article-pane">
-    <div class="hero-row">
-      <div>
-        <h1 class="hero-title">{aboutEntry.data.title} <span class="hero-subtitle-slash">// about.md</span></h1>
-        <div class="hero-sub">
-          {site.author} (@{site.handle})
-          {aboutEntry.data.updatedDate && ` · UPDATED: ${formatDate(aboutEntry.data.updatedDate)}`}
+    <!-- Twitter-style Profile Banner with Floating Title, Meta & Edit Button -->
+    <header class="about-banner">
+      <img src={bannerSrc} alt="关于我顶部背景图" class="about-banner-img" />
+      <div class="about-banner-scrim" aria-hidden="true"></div>
+
+      <div class="about-banner-top">
+        <span class="about-glass-pill">
+          <span style="width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981;"></span>
+          <span>@{site.handle}</span>
+        </span>
+        <a href="/admin/#/collections/pages/entries/about" class="about-glass-pill about-glass-pill-edit">
+          ✎ edit
+        </a>
+      </div>
+
+      <div class="about-banner-bottom">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="about-avatar">
+            {avatarSrc ? <img src={avatarSrc} alt={site.author} /> : <span>&gt;_</span>}
+          </div>
+          <div class="min-w-0">
+            <h1 class="m-0 text-[22px] sm:text-[24px] font-bold leading-tight" style="color:#f8fafc;text-shadow:0 2px 10px rgba(0,0,0,0.85);">
+              {aboutEntry.data.title}
+              <span class="hero-subtitle-slash">// about.md</span>
+            </h1>
+            <div class="font-d2-mono text-[12px] mt-1" style="color:#cbd5e1;text-shadow:0 1px 6px rgba(0,0,0,0.9);">
+              {site.author} · {site.subtitle}
+            </div>
+          </div>
         </div>
-      </div>
-      <a href="/admin/#/collections/pages/entries/about" class="metal-btn metal-btn-emerald">
-        ✎ edit
-      </a>
-    </div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
-      <div class="d2-panel p-4">
-        <div class="font-d2-mono text-[10.5px]" style="color: var(--accent-emerald);">PROFILE</div>
-        <div class="text-[18px] font-bold mt-1" style="color: var(--text-heading);">{site.author}</div>
-        <div class="font-d2-mono text-[12px] mt-0.5" style="color: var(--text-muted);">@{site.handle} · {site.subtitle}</div>
+        {aboutEntry.data.updatedDate && (
+          <span class="about-glass-pill" style="color:#94a3b8;">
+            UPDATED: {formatDate(aboutEntry.data.updatedDate)}
+          </span>
+        )}
       </div>
-      <div class="d2-panel p-4">
-        <div class="font-d2-mono text-[10.5px]" style="color: var(--text-dim);">LINKS</div>
-        <ul class="list-none m-0 p-0 mt-1.5 space-y-1 text-[12.5px] font-d2-mono">
-          {site.links.map((link) => (
-            <li>
-              <a href={link.url} class="post-link" target={link.url.startsWith('http') ? '_blank' : undefined} rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    </header>
 
-    <div class="prose-d2">
-      <Content />
-    </div>
+    {links.length > 0 && (
+      <div class="about-links-bar">
+        {links.map((link: { label: string; url: string }) => (
+          <a
+            href={link.url}
+            class="metal-btn"
+            target={link.url.startsWith('http') ? '_blank' : undefined}
+            rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+          >
+            ▸ {link.label}
+          </a>
+        ))}
+      </div>
+    )}
+
+    {hasBody ? (
+      <div class="prose-d2">
+        <Content />
+      </div>
+    ) : (
+      <div class="term-notice text-center py-8">
+        暂无个人简介内容 · 点击右上角 <a href="/admin/#/collections/pages/entries/about" class="post-link">✎ edit</a> 即可在后台编辑正文并更换背景图。
+      </div>
+    )}
 
     <RetroBadges />
   </main>

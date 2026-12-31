@@ -25,18 +25,20 @@ const tagCounts = getTagCounts(posts);
       </span>
     </div>
 
-    <div class="term-notice">
-      <span style="color: var(--accent-emerald);">$</span> motd: {site.notice}
-    </div>
+    {site.notice && (
+      <div class="term-notice">
+        <span style="color: var(--accent-emerald);">$</span> motd: {site.notice}
+      </div>
+    )}
 
     <!-- Filter & Search -->
     <div class="flex flex-wrap items-center justify-between gap-2" id="post-search">
       <div class="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          class="tag-chip filter-tag-btn"
+          class="tag-chip chip-active filter-tag-btn"
           data-filter-tag=""
-          style="cursor:pointer;border-color:var(--accent-emerald);color:var(--accent-emerald-bright);"
+          style="cursor:pointer;"
         >
           ALL ({posts.length})
         </button>
@@ -54,13 +56,13 @@ const tagCounts = getTagCounts(posts);
       <input
         type="search"
         id="search-input"
+        class="d2a-search-input"
         placeholder="grep keyword..."
         aria-label="搜索文章"
-        style="background: var(--code-bg); border: 1px solid #262c36; border-radius: 2px; padding: 4px 10px; font-size: 11.5px; color: var(--text-primary); min-width: 180px; font-family: var(--font-mono);"
       />
     </div>
 
-    <!-- D2 4-Column File Index Table -->
+    <!-- 4-Column File Index Table -->
     <div class="table-wrap">
       <table class="d2-table">
         <thead>
@@ -72,30 +74,38 @@ const tagCounts = getTagCounts(posts);
           </tr>
         </thead>
         <tbody id="posts-tbody">
-          {posts.map((post) => (
-            <tr
-              class="post-row"
-              data-title={post.data.title.toLowerCase()}
-              data-desc={post.data.description.toLowerCase()}
-              data-tags={post.data.tags.join(',')}
-            >
-              <td class="font-d2-mono text-[12px]" style="color: var(--text-dim); white-space: nowrap;">
-                {formatDate(post.data.pubDate)}
+          {posts.length > 0 ? (
+            posts.map((post) => (
+              <tr
+                class="post-row"
+                data-title={post.data.title.toLowerCase()}
+                data-desc={post.data.description.toLowerCase()}
+                data-tags={post.data.tags.join(',')}
+              >
+                <td class="font-d2-mono text-[12px]" style="color: var(--text-dim); white-space: nowrap;">
+                  {formatDate(post.data.pubDate)}
+                </td>
+                <td>
+                  <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
+                  {post.data.badge === 'NEW' && <span class="badge-latest">LATEST</span>}
+                  {post.data.badge === 'HOT' && <span class="badge-hot">HOT</span>}
+                  {post.data.badge === 'PIN' && <span class="badge-latest" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.12);">PIN</span>}
+                </td>
+                <td>
+                  {post.data.tags.map((t) => (
+                    <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
+                  ))}
+                </td>
+                <td class="font-d2-mono text-[12px]" style="color: var(--text-faint);">.md</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colspan="4" class="font-d2-mono text-[12px] text-center py-10" style="color: var(--text-dim);">
+                暂无文章 · 前往 <a href="/admin/" class="post-link">/admin</a> 发布第一篇 Markdown 文档
               </td>
-              <td>
-                <a href={getPostUrl(post)} class="post-link">{post.data.title}</a>
-                {post.data.badge === 'NEW' && <span class="badge-latest">LATEST</span>}
-                {post.data.badge === 'HOT' && <span class="badge-hot">HOT</span>}
-                {post.data.badge === 'PIN' && <span class="badge-latest" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.12);">PIN</span>}
-              </td>
-              <td>
-                {post.data.tags.map((t) => (
-                  <a href={`/tags/${encodeURIComponent(t)}/`} class="tag-chip">{t}</a>
-                ))}
-              </td>
-              <td class="font-d2-mono text-[12px]" style="color: var(--text-faint);">.md</td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
     </div>
@@ -116,6 +126,7 @@ const tagCounts = getTagCounts(posts);
     let selectedTag = '';
 
     function applyFilter() {
+      if (!rows.length) return;
       const q = (input?.value || '').trim().toLowerCase();
       let visible = 0;
       rows.forEach((row) => {
@@ -136,12 +147,8 @@ const tagCounts = getTagCounts(posts);
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedTag = btn.getAttribute('data-filter-tag') || '';
-        buttons.forEach((b) => {
-          b.style.borderColor = '';
-          b.style.color = '';
-        });
-        btn.style.borderColor = 'var(--accent-emerald)';
-        btn.style.color = 'var(--accent-emerald-bright)';
+        buttons.forEach((b) => b.classList.remove('chip-active'));
+        btn.classList.add('chip-active');
         applyFilter();
       });
     });

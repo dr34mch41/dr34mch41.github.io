@@ -22,7 +22,7 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="obsidian-dark">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,50 +37,53 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:site_name" content={site.title} />
-    <script is:inline>
-      try {
-        const saved = localStorage.getItem('blog-theme');
-        if (saved === 'ie6-light') {
-          document.documentElement.setAttribute('data-theme', 'ie6-light');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'obsidian-dark');
-        }
-      } catch {}
-    </script>
   </head>
   <body>
     <div class="carbon-backdrop" aria-hidden="true"></div>
 
     <div class="desktop-shell">
       <div class="obsidian-window">
-        <!-- Brushed Gunmetal Title Bar -->
+        <!-- Classic Retro Linux WM Titlebar -->
         <header class="d2-titlebar">
           <div class="d2-title-left">
             <span class="status-led" aria-hidden="true"></span>
-            <span class="d2-title-text">{title === site.title ? `${site.title} — Obsidian Glass Shell` : `${title} — ${site.title}`}</span>
+            <span class="d2-title-text">
+              {title === site.title ? `${site.title} — ${site.subtitle}` : `${title} — ${site.title}`}
+            </span>
           </div>
           <div class="win-controls" aria-hidden="true">
-            <span class="win-btn">—</span>
+            <span class="win-btn">_</span>
             <span class="win-btn">□</span>
             <a href="/" class="win-btn win-btn-close" title="返回首页">×</a>
           </div>
         </header>
 
-        <!-- Graphite Toolbar & Recessed Address Bar -->
+        <!-- Classic GTK2/KDE Menu Bar -->
+        <div class="d2-menubar" aria-label="窗口菜单">
+          <a href="/" class="d2-menu-item">File(F)</a>
+          <a href="/archives/" class="d2-menu-item">Archives(A)</a>
+          <a href="/tags/" class="d2-menu-item">Tags(T)</a>
+          <a href="/about/" class="d2-menu-item">Profile(P)</a>
+          <a href="/rss.xml" class="d2-menu-item">Feed(R)</a>
+          <a href="/admin/" class="d2-menu-item" style="color:#6ee7b7;">Admin(M)</a>
+          <span class="d2-menu-badge">EST. 2026 · MARKDOWN ARCHIVE</span>
+        </div>
+
+        <!-- Glossy Toolbar & Sunken Address Bar -->
         <div class="d2-toolbar">
           <button type="button" class="metal-btn" onclick="history.back()" title="后退" aria-label="后退">←</button>
           <button type="button" class="metal-btn" onclick="history.forward()" title="前进" aria-label="前进">→</button>
           <button type="button" class="metal-btn" onclick="location.reload()" title="刷新" aria-label="刷新">↻</button>
           <div class="d2-addr">
             <span class="addr-path">
-              <span style="color: var(--accent-emerald);">HTTPS</span> // {displayPath}
+              <span style="color: var(--accent-emerald);">https://</span>{displayPath}
             </span>
             <span class="addr-status">200 OK</span>
           </div>
-          <a href={editUrl} class="metal-btn metal-btn-emerald">/admin</a>
+          <a href={editUrl} class="metal-btn metal-btn-emerald">✎ /admin</a>
         </div>
 
-        <!-- Monospace Unix Tabs -->
+        <!-- Glossy 3D Unix Notebook Tabs -->
         <nav class="d2-tabs" aria-label="主导航">
           <a href="/" class={`d2-tab ${activeTab === 'home' ? 'active' : ''}`}>~/index</a>
           <a href="/archives/" class={`d2-tab ${activeTab === 'archives' ? 'active' : ''}`}>~/archives</a>
@@ -90,9 +93,7 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
             <span class="d2-tab active">~/post</span>
           )}
           <a href="/admin/" class="d2-tab tab-cms">~/admin (CMS)</a>
-          <button type="button" id="theme-toggle-btn" class="skin-switch-btn">
-            THEME: OBSIDIAN_DARK [SWITCH TO IE6]
-          </button>
+          <a href="/rss.xml" class="d2a-wm-tag" style="text-decoration:none;">RSS 2.0</a>
         </nav>
 
         <!-- Two-Pane Workspace -->
@@ -103,25 +104,30 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
       </div>
     </div>
 
-    <!-- Smoked-Glass Bottom Taskbar -->
+    <!-- Retro Linux Desktop Panel (KDE Kicker / XFCE4 Dark) -->
     <footer class="d2-taskbar">
       <div class="flex items-center gap-2.5">
-        <button type="button" id="start-orb-btn" class="dark-orb" aria-expanded="false" aria-controls="d2-start-menu" title="菜单">
+        <button type="button" id="start-orb-btn" class="dark-orb" aria-expanded="false" aria-controls="d2-start-menu" title="应用菜单">
           &gt;_
         </button>
+        <div class="pager-box tb-hide-mobile" aria-label="工作区切换">
+          <a href="/" class={`pager-cell ${activeTab !== 'about' ? 'active' : ''}`} title="Workspace 1: Blog">1</a>
+          <a href="/about/" class={`pager-cell ${activeTab === 'about' ? 'active' : ''}`} title="Workspace 2: Profile">2</a>
+        </div>
         <a href="/" class="metal-btn" style="color: var(--text-heading);">{site.handle}.github.io</a>
         <a href="/admin/" class="metal-btn metal-btn-emerald tb-hide-mobile">/admin</a>
       </div>
-      <div class="text-[11.5px]" style="color: #7a8899;">
-        <span class="tb-hide-mobile">UTC+8 · </span><span id="taskbar-clock">--:--</span>
+      <div class="tray-well">
+        <span class="tb-hide-mobile" style="color:#34d399;margin-right:8px;">● ONLINE</span>
+        <span class="tb-hide-mobile" style="color:#64748b;">UTC+8 · </span><span id="taskbar-clock">--:--</span>
       </div>
     </footer>
 
-    <!-- Start Menu Popup -->
+    <!-- Linux Launcher Popup -->
     <div id="d2-start-menu" class="start-menu" hidden>
       <div class="d2-panel-hdr">
         <span>{site.author} // @{site.handle}</span>
-        <span style="color: var(--accent-emerald);">●</span>
+        <span style="color: var(--accent-emerald);">● ONLINE</span>
       </div>
       <div class="p-2 flex flex-col gap-1 text-[12px] font-d2-mono">
         <a href="/" class="tree-link py-1 px-2">~/index</a>
@@ -130,10 +136,7 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
         <a href="/about/" class="tree-link py-1 px-2">~/about.md</a>
         <a href="/rss.xml" class="tree-link py-1 px-2">~/rss.xml</a>
         <div style="border-top:1px solid var(--border-subtle);margin:4px 0;"></div>
-        <a href="/admin/" class="tree-link py-1 px-2" style="color: var(--accent-emerald-bright);">▸ /admin [Sveltia]</a>
-        <button type="button" id="start-theme-toggle" class="tree-link py-1 px-2 text-left" style="background:none;border:none;cursor:pointer;font-family:var(--font-mono);">
-          ⇄ 切换 OBSIDIAN / IE6
-        </button>
+        <a href="/admin/" class="tree-link py-1 px-2" style="color: var(--accent-emerald-bright);">▸ /admin [Sveltia CMS]</a>
       </div>
     </div>
 
@@ -144,36 +147,6 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
 
     <script is:inline>
       (() => {
-        const html = document.documentElement;
-        const themeBtn = document.getElementById('theme-toggle-btn');
-        const startThemeBtn = document.getElementById('start-theme-toggle');
-
-        function syncThemeLabel() {
-          const isLight = html.getAttribute('data-theme') === 'ie6-light';
-          if (themeBtn) {
-            themeBtn.textContent = isLight
-              ? 'THEME: IE6_LIGHT [SWITCH TO OBSIDIAN]'
-              : 'THEME: OBSIDIAN_DARK [SWITCH TO IE6]';
-          }
-        }
-
-        function toggleTheme() {
-          const next = html.getAttribute('data-theme') === 'ie6-light' ? 'obsidian-dark' : 'ie6-light';
-          html.setAttribute('data-theme', next);
-          try {
-            localStorage.setItem('blog-theme', next);
-          } catch {}
-          syncThemeLabel();
-        }
-
-        syncThemeLabel();
-        themeBtn?.addEventListener('click', toggleTheme);
-        startThemeBtn?.addEventListener('click', () => {
-          toggleTheme();
-          closeStartMenu();
-        });
-
-        // Start Menu
         const orbBtn = document.getElementById('start-orb-btn');
         const startMenu = document.getElementById('d2-start-menu');
         function closeStartMenu() {
@@ -193,7 +166,6 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
           }
         });
 
-        // Live Taskbar Clock
         const clockEl = document.getElementById('taskbar-clock');
         function updateClock() {
           if (!clockEl) return;
@@ -205,7 +177,6 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
         updateClock();
         setInterval(updateClock, 30000);
 
-        // Lightbox for article images
         const lightbox = document.getElementById('img-lightbox');
         const lightboxImg = document.getElementById('img-lightbox-target');
         document.querySelectorAll('.prose-d2 img').forEach((img) => {

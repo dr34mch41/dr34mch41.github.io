@@ -19,18 +19,24 @@ const tagCounts = getTagCounts(posts);
       </div>
     </div>
 
-    <div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));">
-      {tagCounts.map(({ tag, count }) => (
-        <a
-          href={`/tags/${encodeURIComponent(tag)}/`}
-          class="d2-panel p-4 no-underline flex items-center justify-between font-d2-mono"
-          style="color: var(--text-heading);"
-        >
-          <span>{tag}/</span>
-          <span class="tag-chip">{String(count).padStart(2, '0')}</span>
-        </a>
-      ))}
-    </div>
+    {tagCounts.length > 0 ? (
+      <div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));">
+        {tagCounts.map(({ tag, count }) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}/`}
+            class="d2-panel p-4 no-underline flex items-center justify-between font-d2-mono"
+            style="color: var(--text-heading);"
+          >
+            <span>{tag}/</span>
+            <span class="tag-chip">{String(count).padStart(2, '0')}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="term-notice text-center py-8">
+        暂无标签 · 在 <a href="/admin/" class="post-link">/admin</a> 发布带标签的文章后会自动生成目录。
+      </div>
+    )}
 
     <RetroBadges />
   </main>

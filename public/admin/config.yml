@@ -53,6 +53,8 @@ collections:
           - { label: 页面标题, name: title, widget: string }
           - { label: 副标题, name: subtitle, widget: string, required: false }
           - { label: 更新日期, name: updatedDate, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss+08:00', required: false }
+          - { label: 顶部背景图 (Twitter 风格 Banner), name: banner, widget: image, required: false }
+          - { label: 个人头像 (可选), name: avatar, widget: image, required: false }
           - { label: Markdown 正文, name: body, widget: markdown }
 
   - name: site
@@ -71,13 +73,28 @@ collections:
           - { label: 状态徽章文字, name: statusText, widget: string }
           - { label: 系统标语, name: systemLabel, widget: string }
           - { label: 联系邮箱, name: email, widget: string }
-          - label: WMP11 歌单
-            name: playlist
-            widget: list
+          - label: 当前状态卡片 (NOW.STATUS)
+            name: nowStatus
+            widget: object
             fields:
-              - { label: 曲目名, name: title, widget: string }
-              - { label: 专辑/备注, name: artist, widget: string }
-              - { label: 时长, name: duration, widget: string }
+              - { label: 右上角状态文字, name: statusBadge, widget: string, default: 'ONLINE' }
+              - label: 状态条目（可自由增删改）
+                name: items
+                widget: list
+                fields:
+                  - { label: 左侧标签 (如 ENV / FOCUS / MOOD), name: label, widget: string }
+                  - { label: 右侧内容, name: value, widget: string }
+                  - label: 强调色
+                    name: accent
+                    widget: select
+                    default: default
+                    options:
+                      - { label: 默认灰白, value: default }
+                      - { label: 冰蓝高亮, value: sky }
+                      - { label: 翡翠绿带圆点, value: emerald }
+              - { label: 显示底部进度条, name: showProgress, widget: boolean, default: true }
+              - { label: 进度条标题（如正在做的项目名）, name: progressLabel, widget: string, required: false }
+              - { label: 进度百分比 (0-100), name: progress, widget: number, min: 0, max: 100, required: false }
           - label: 底部 88×31 徽章
             name: badges
             widget: list

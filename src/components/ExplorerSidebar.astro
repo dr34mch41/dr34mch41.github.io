@@ -1,7 +1,7 @@
 ---
 import site from '../data/site.json';
 import type { PostEntry } from '../utils/posts';
-import { getTagCounts } from '../utils/posts';
+import { getTagCounts, getPostUrl, formatDate } from '../utils/posts';
 
 interface Props {
   posts: PostEntry[];
@@ -12,14 +12,73 @@ const { posts, activeTag = '' } = Astro.props;
 const tagCounts = getTagCounts(posts);
 const totalPosts = posts.length;
 const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const serializedPosts = posts.map((p, idx) => ({
+  idx: idx + 1,
+  title: p.data.title,
+  url: getPostUrl(p),
+  date: formatDate(p.data.pubDate),
+  tag: p.data.tags[0] ?? 'misc',
+  tags: p.data.tags,
+}));
+
+const sortedDates = posts.map((p) => p.data.pubDate).sort((a, b) => a.getTime() - b.getTime());
+const hasPosts = sortedDates.length > 0;
+const earliestDateStr = hasPosts ? formatDate(sortedDates[0]) : '';
+const latestDateStr = hasPosts ? formatDate(sortedDates[sortedDates.length - 1]) : '--';
+
+// ACTIVITY.MAP — 70-day (10x7) emerald LED matrix
+// Anchored to latest post week when posts exist, or build date when empty
+const dayMap = new Map<string, string[]>();
+for (const p of posts) {
+  const key = formatDate(p.data.pubDate);
+  const arr = dayMap.get(key) ?? [];
+  arr.push(p.data.title);
+  dayMap.set(key, arr);
+}
+const endAnchor = hasPosts ? new Date(sortedDates[sortedDates.length - 1]) : new Date();
+endAnchor.setHours(0, 0, 0, 0);
+const daysToSat = (6 - endAnchor.getDay() + 7) % 7;
+endAnchor.setDate(endAnchor.getDate() + daysToSat);
+
+const cells: Array<{ date: string; count: number; level: number; tip: string }> = [];
+let maxDayCount = 0;
+let peakDate = '';
+for (let i = 69; i >= 0; i--) {
+  const d = new Date(endAnchor);
+  d.setDate(endAnchor.getDate() - i);
+  const key = formatDate(d);
+  const titles = dayMap.get(key) ?? [];
+  const count = titles.length;
+  if (count > maxDayCount) {
+    maxDayCount = count;
+    peakDate = key;
+  }
+  const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
+  const tip = count > 0 ? `${key}: ${count} 篇 — ${titles.join(' / ')}` : `${key}: 0 篇`;
+  cells.push({ date: key, count, level, tip });
+}
+const startRangeStr = cells[0]?.date.slice(0, 7) ?? '';
+const endRangeStr = cells[cells.length - 1]?.date.slice(0, 7) ?? '';
+
+const now = site.nowStatus ?? {
+  statusBadge: 'ONLINE',
+  items: [],
+  showProgress: false,
+  progressLabel: '',
+  progress: 0,
+};
+const nowItems = now.items ?? [];
+const nowProgress = Math.max(0, Math.min(100, Number(now.progress ?? 0)));
+const hasNowContent = nowItems.length > 0 || (now.showProgress && Boolean(now.progressLabel));
 ---
 
-<aside class="d2-sidebar" aria-label="站点目录与系统信息">
-  <!-- DIRECTORY Tree -->
+<aside class="d2-sidebar" aria-label="站点目录与侧栏工具" data-posts={JSON.stringify(serializedPosts)} data-earliest={earliestDateStr} id="d2-sidebar-root">
+  <!-- 1. DIRECTORY -->
   <div class="d2-panel">
     <div class="d2-panel-hdr">
       <span>DIRECTORY</span>
-      <span style="color: var(--accent-emerald);">● ROOT</span>
+      <span style="color: var(--accent-emerald-bright);">● ROOT</span>
     </div>
     <ul class="tree-list">
       <li>
@@ -55,76 +114,300 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     </ul>
   </div>
 
-  <!-- AUDIO.DEC Oscilloscope Spectrum Widget -->
-  <div class="scope-widget scope-playing" id="scope-widget" data-playlist={JSON.stringify(site.playlist)}>
-    <div class="font-d2-mono flex justify-between text-[10.5px]" style="color: #94a3b8;">
-      <span>AUDIO.DEC</span>
-      <span id="scope-meta" style="color: #10b981;">{site.playlist[0]?.artist ?? '192 KBPS'}</span>
+  <!-- 2. VFD.CLOCK -->
+  <div class="d2-widget" id="w-vfd">
+    <div class="d2-widget-hdr">
+      <span>VFD.CLOCK</span>
+      <span style="color:#34d399;font-size:10px;">UTC+8</span>
     </div>
-    <div class="scope-grid" aria-hidden="true">
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-      <div class="scope-bar"></div>
-    </div>
-    <div class="font-d2-mono flex justify-between items-center text-[11px]" style="color: #cbd5e1;">
-      <span id="scope-track" class="truncate">♪ {site.playlist[0]?.title ?? 'midnight_coding.mp3'}</span>
-      <span id="scope-dur" style="color: #64748b; flex-shrink: 0; margin-left: 8px;">{site.playlist[0]?.duration ?? '02:14'}</span>
-    </div>
-    <div class="flex justify-end gap-1.5 mt-2">
-      <button type="button" id="scope-prev" class="scope-ctrl" aria-label="上一曲">&lt;</button>
-      <button type="button" id="scope-toggle" class="scope-ctrl" aria-label="播放或暂停">PAUSE</button>
-      <button type="button" id="scope-next" class="scope-ctrl" aria-label="下一曲">&gt;</button>
+    <div class="d2-widget-body">
+      <div class="vfd-tube sunken-well">
+        <div class="vfd-time" id="vfd-time">--:--:--</div>
+        <div class="vfd-sub">
+          <span id="vfd-date">----/--/--</span>
+          <span id="vfd-uptime">{hasPosts ? 'UP --D' : 'READY'}</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Telemetry Box -->
-  <div class="d2-panel font-d2-mono p-3 text-[11px] leading-7" style="color: var(--text-dim);">
-    <div class="flex justify-between"><span>OWNER</span><span style="color: var(--text-heading);">{site.author}</span></div>
-    <div class="flex justify-between"><span>ENGINE</span><span style="color: var(--text-heading);">Astro + MD</span></div>
-    <div class="flex justify-between"><span>CMS</span><a href="/admin/" style="color: var(--accent-emerald-bright); text-decoration: none;">Sveltia /admin</a></div>
-    <div class="flex justify-between"><span>FEED</span><a href="/rss.xml" style="color: var(--text-muted); text-decoration: none;">RSS 2.0</a></div>
+  <!-- 3. ACTIVITY.MAP -->
+  <div class="d2-widget" id="w-activity">
+    <div class="d2-widget-hdr">
+      <span>ACTIVITY.MAP</span>
+      <span style="color:#34d399;font-size:10px;">70 DAYS</span>
+    </div>
+    <div class="d2-widget-body">
+      <div class="activity-grid sunken-well" role="img" aria-label="文章发布热度矩阵">
+        {cells.map((c) => (
+          <span class={`led-cell lvl-${c.level}`} title={c.tip}></span>
+        ))}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;">
+        <span>{startRangeStr} → {endRangeStr}</span>
+        {maxDayCount > 0 ? (
+          <span style="color:#34d399;" title={`单日最高 ${maxDayCount} 篇`}>PEAK: {maxDayCount} ({peakDate.slice(5)})</span>
+        ) : (
+          <span>0 POSTS</span>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. QUICK.SHELL -->
+  <div class="d2-widget" id="w-shell">
+    <div class="d2-widget-hdr">
+      <span>QUICK.SHELL</span>
+      <span style="color:#34d399;font-size:10px;">TTY1</span>
+    </div>
+    <div class="d2-widget-body">
+      <div class="shell-screen sunken-well">
+        <div class="shell-output" id="shell-out">dr34mch41@blog:~$
+ready · {totalPosts} markdown files indexed
+type 'help', 'ls', or 'neofetch'</div>
+        <div class="shell-input-row">
+          <span style="color:#10b981;">$</span>
+          <input
+            type="text"
+            id="shell-in"
+            class="shell-input"
+            placeholder="help"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="迷你终端命令输入"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. NOW.STATUS -->
+  <div class="d2-widget" id="w-now">
+    <div class="d2-widget-hdr">
+      <span>NOW.STATUS</span>
+      <span style="color:#34d399;font-size:10px;">● {now.statusBadge || 'ONLINE'}</span>
+    </div>
+    <div class="d2-widget-body">
+      {hasNowContent ? (
+        <div class="now-rows">
+          {nowItems.map((item: { label: string; value: string; accent?: string }) => (
+            <div class="now-row">
+              <span>{item.label}</span>
+              <span
+                class="now-val"
+                style={
+                  item.accent === 'sky'
+                    ? 'color:#38bdf8;'
+                    : item.accent === 'emerald'
+                      ? 'color:#34d399;'
+                      : undefined
+                }
+              >
+                {item.accent === 'emerald' ? `● ${item.value}` : item.value}
+              </span>
+            </div>
+          ))}
+          {now.showProgress && now.progressLabel && (
+            <div style="margin-top:6px;">
+              <div class="now-row" style="font-size:9.5px;color:#64748b;">
+                <span>{now.progressLabel}</span>
+                <span style="color:#34d399;">{nowProgress}%</span>
+              </div>
+              <div class="now-bar-bg sunken-well">
+                <div class="now-bar-fill" style={`width:${nowProgress}%;`}></div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div class="text-[10.5px] leading-6" style="color:#64748b;">
+          暂无状态条目，可在 <a href="/admin/" style="color:#34d399;text-decoration:none;">/admin</a> 中动态添加。
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- 6. RANDOM.JUMP -->
+  <div class="d2-widget" id="w-random">
+    <div class="d2-widget-hdr">
+      <span>RANDOM.JUMP</span>
+      <span style="color:#94a3b8;font-size:10px;">RNG</span>
+    </div>
+    <div class="d2-widget-body">
+      <div class="roll-screen sunken-well">
+        <div class="roll-title" id="roll-title">{serializedPosts[0]?.title ?? '暂无文章'}</div>
+        <div class="roll-meta" id="roll-meta">
+          {serializedPosts[0] ? `${serializedPosts[0].date} · ${serializedPosts[0].tag}` : '前往 /admin 发布第一篇'}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="roll-btn" class="roll-btn">[ ROLL ]</button>
+        <a href={serializedPosts[0]?.url ?? '/admin/'} id="roll-open" class="roll-btn roll-btn-primary">
+          {serializedPosts[0] ? '[ OPEN → ]' : '[ /admin ]'}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Telemetry Box -->
+  <div class="d2-widget">
+    <div class="d2-widget-hdr">
+      <span>SYS.INFO</span>
+      <span style="color:#64748b;font-size:10px;">v2.0</span>
+    </div>
+    <div class="d2-widget-body text-[11px] leading-7" style="color: var(--text-dim);">
+      <div class="flex justify-between"><span>OWNER</span><span style="color: var(--text-heading);">{site.author}</span></div>
+      <div class="flex justify-between"><span>ENGINE</span><span style="color: var(--text-heading);">Astro + MD</span></div>
+      <div class="flex justify-between"><span>CMS</span><a href="/admin/" style="color: var(--accent-emerald-bright); text-decoration: none;">Sveltia /admin</a></div>
+      <div class="flex justify-between"><span>LAST</span><span style="color: var(--text-muted);">{latestDateStr}</span></div>
+    </div>
   </div>
 </aside>
 
 <script is:inline>
   (() => {
-    const widget = document.getElementById('scope-widget');
-    if (!widget) return;
-    let playlist = [];
+    const root = document.getElementById('d2-sidebar-root');
+    if (!root) return;
+    let posts = [];
     try {
-      playlist = JSON.parse(widget.getAttribute('data-playlist') || '[]');
+      posts = JSON.parse(root.getAttribute('data-posts') || '[]');
     } catch {}
-    if (!playlist.length) return;
-    let idx = 0;
-    let playing = true;
-    const trackEl = document.getElementById('scope-track');
-    const durEl = document.getElementById('scope-dur');
-    const metaEl = document.getElementById('scope-meta');
-    const toggleBtn = document.getElementById('scope-toggle');
-    const prevBtn = document.getElementById('scope-prev');
-    const nextBtn = document.getElementById('scope-next');
+    const earliestStr = root.getAttribute('data-earliest') || '';
 
-    function render() {
-      const t = playlist[idx];
-      if (trackEl) trackEl.textContent = `♪ ${t.title}`;
-      if (durEl) durEl.textContent = t.duration || '';
-      if (metaEl) {
-        metaEl.textContent = playing ? (t.artist || '192 KBPS') : 'PAUSED';
-        metaEl.style.color = playing ? '#10b981' : '#f59e0b';
+    /* ---- VFD.CLOCK ---- */
+    const vfdTime = document.getElementById('vfd-time');
+    const vfdDate = document.getElementById('vfd-date');
+    const vfdUptime = document.getElementById('vfd-uptime');
+    const startTs = earliestStr ? new Date(earliestStr + 'T00:00:00+08:00').getTime() : 0;
+    const wdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+    function tickVfd() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      if (vfdTime) vfdTime.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      if (vfdDate) vfdDate.textContent = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${wdays[d.getDay()]}`;
+      if (vfdUptime && startTs > 0) {
+        const days = Math.max(1, Math.floor((d.getTime() - startTs) / 86400000));
+        vfdUptime.textContent = `UP ${days}D`;
       }
-      if (toggleBtn) toggleBtn.textContent = playing ? 'PAUSE' : 'PLAY';
-      widget.classList.toggle('scope-playing', playing);
+    }
+    tickVfd();
+    setInterval(tickVfd, 1000);
+
+    /* ---- QUICK.SHELL ---- */
+    const shellOut = document.getElementById('shell-out');
+    const shellIn = document.getElementById('shell-in');
+    const history = [];
+    let histIdx = -1;
+
+    function shellPrint(txt) {
+      if (!shellOut) return;
+      shellOut.textContent += '\n' + txt;
+      shellOut.scrollTop = shellOut.scrollHeight;
     }
 
-    toggleBtn?.addEventListener('click', () => { playing = !playing; render(); });
-    prevBtn?.addEventListener('click', () => { idx = (idx - 1 + playlist.length) % playlist.length; render(); });
-    nextBtn?.addEventListener('click', () => { idx = (idx + 1) % playlist.length; render(); });
+    function runCmd(raw) {
+      const cmd = raw.trim();
+      if (!cmd) return;
+      history.push(cmd);
+      histIdx = history.length;
+      shellPrint('$ ' + cmd);
+      const [head, ...rest] = cmd.split(/\s+/);
+      const arg = rest.join(' ');
+      const h = head.toLowerCase();
+
+      if (h === 'clear') {
+        if (shellOut) shellOut.textContent = '';
+      } else if (h === 'help') {
+        shellPrint('cmds: ls, open <n>, tag <t>,\nabout, admin, whoami,\nneofetch, uname, clear');
+      } else if (h === 'ls') {
+        if (!posts.length) {
+          shellPrint('(empty — no posts yet)');
+        } else {
+          const list = posts.slice(0, 8).map((p) => `${p.idx}. ${p.title}`);
+          shellPrint(list.join('\n'));
+        }
+      } else if (h === 'open') {
+        if (!posts.length) {
+          shellPrint('no posts yet.');
+          return;
+        }
+        const n = parseInt(arg, 10);
+        const found = posts.find((p) => p.idx === n);
+        if (found) {
+          shellPrint(`opening ${found.title}...`);
+          location.href = found.url;
+        } else {
+          shellPrint(`err: use 1..${posts.length}`);
+        }
+      } else if (h === 'tag') {
+        if (!arg) {
+          const tags = [...new Set(posts.flatMap((p) => p.tags))];
+          shellPrint(tags.length ? 'tags: ' + tags.join(', ') : '(no tags yet)');
+        } else {
+          location.href = '/tags/' + encodeURIComponent(arg) + '/';
+        }
+      } else if (h === 'about') {
+        location.href = '/about/';
+      } else if (h === 'admin') {
+        location.href = '/admin/';
+      } else if (h === 'whoami') {
+        shellPrint('guest@dr34mch41.github.io');
+      } else if (h === 'uname') {
+        shellPrint('dr34mch41.github.io (Astro 5 Static)');
+      } else if (h === 'neofetch') {
+        shellPrint(`dr34mch41@blog\nAuthor: ChaiQinZheng\nPosts: ${posts.length} (.md)\nCMS: Sveltia /admin`);
+      } else {
+        shellPrint(`bash: ${head}: command not found`);
+      }
+    }
+
+    shellIn?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        runCmd(shellIn.value);
+        shellIn.value = '';
+      } else if (e.key === 'ArrowUp' && history.length) {
+        e.preventDefault();
+        histIdx = Math.max(0, histIdx - 1);
+        shellIn.value = history[histIdx] || '';
+      } else if (e.key === 'ArrowDown' && history.length) {
+        e.preventDefault();
+        histIdx = Math.min(history.length, histIdx + 1);
+        shellIn.value = history[histIdx] || '';
+      }
+    });
+
+    /* ---- RANDOM.JUMP ---- */
+    const rollBtn = document.getElementById('roll-btn');
+    const rollTitle = document.getElementById('roll-title');
+    const rollMeta = document.getElementById('roll-meta');
+    const rollOpen = document.getElementById('roll-open');
+    let currentRollIdx = 0;
+
+    function showPost(p) {
+      if (!p) return;
+      if (rollTitle) rollTitle.textContent = p.title;
+      if (rollMeta) rollMeta.textContent = `${p.date} · ${p.tag}`;
+      if (rollOpen) rollOpen.setAttribute('href', p.url);
+    }
+
+    rollBtn?.addEventListener('click', () => {
+      if (!posts.length) return;
+      let spins = 0;
+      const timer = setInterval(() => {
+        const nextIdx = Math.floor(Math.random() * posts.length);
+        showPost(posts[nextIdx]);
+        spins++;
+        if (spins >= 7) {
+          clearInterval(timer);
+          let finalIdx = Math.floor(Math.random() * posts.length);
+          if (posts.length > 1 && finalIdx === currentRollIdx) {
+            finalIdx = (finalIdx + 1) % posts.length;
+          }
+          currentRollIdx = finalIdx;
+          showPost(posts[finalIdx]);
+        }
+      }, 65);
+    });
   })();
 </script>
