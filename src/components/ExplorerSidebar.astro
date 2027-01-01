@@ -131,30 +131,7 @@ const hasNowContent = nowItems.length > 0 || (now.showProgress && Boolean(now.pr
     </div>
   </div>
 
-  <!-- 3. ACTIVITY.MAP -->
-  <div class="d2-widget" id="w-activity">
-    <div class="d2-widget-hdr">
-      <span>ACTIVITY.MAP</span>
-      <span style="color:#34d399;font-size:10px;">70 DAYS</span>
-    </div>
-    <div class="d2-widget-body">
-      <div class="activity-grid sunken-well" role="img" aria-label="文章发布热度矩阵">
-        {cells.map((c) => (
-          <span class={`led-cell lvl-${c.level}`} title={c.tip}></span>
-        ))}
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;">
-        <span>{startRangeStr} → {endRangeStr}</span>
-        {maxDayCount > 0 ? (
-          <span style="color:#34d399;" title={`单日最高 ${maxDayCount} 篇`}>PEAK: {maxDayCount} ({peakDate.slice(5)})</span>
-        ) : (
-          <span>0 POSTS</span>
-        )}
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. QUICK.SHELL -->
+  <!-- 3. QUICK.SHELL -->
   <div class="d2-widget" id="w-shell">
     <div class="d2-widget-hdr">
       <span>QUICK.SHELL</span>
@@ -177,6 +154,29 @@ type 'help', 'ls', or 'neofetch'</div>
             aria-label="迷你终端命令输入"
           />
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ACTIVITY.MAP -->
+  <div class="d2-widget" id="w-activity">
+    <div class="d2-widget-hdr">
+      <span>ACTIVITY.MAP</span>
+      <span style="color:#34d399;font-size:10px;">70 DAYS</span>
+    </div>
+    <div class="d2-widget-body">
+      <div class="activity-grid sunken-well" role="img" aria-label="文章发布热度矩阵">
+        {cells.map((c) => (
+          <span class={`led-cell lvl-${c.level}`} title={c.tip}></span>
+        ))}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;">
+        <span>{startRangeStr} → {endRangeStr}</span>
+        {maxDayCount > 0 ? (
+          <span style="color:#34d399;" title={`单日最高 ${maxDayCount} 篇`}>PEAK: {maxDayCount} ({peakDate.slice(5)})</span>
+        ) : (
+          <span>0 POSTS</span>
+        )}
       </div>
     </div>
   </div>
@@ -376,6 +376,24 @@ type 'help', 'ls', or 'neofetch'</div>
         shellIn.value = history[histIdx] || '';
       }
     });
+
+    /* ---- 首页自动聚焦 QUICK.SHELL（进页面即可直接敲命令） ---- */
+    function focusShell() {
+      if (!shellIn || location.pathname !== '/') return;
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && ae !== shellIn) return; // 用户已在别处输入，不抢焦点
+      if (window.matchMedia('(pointer: coarse)').matches) return; // 触屏不抢焦点，免得弹起软键盘
+      shellIn.focus({ preventScroll: true });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', focusShell, { once: true });
+    } else {
+      focusShell();
+    }
+    window.addEventListener('load', focusShell, { once: true });
+    // 点终端屏幕任意处也回到输入框
+    const shellScreen = shellIn ? shellIn.closest('.shell-screen') : null;
+    if (shellScreen) shellScreen.addEventListener('click', () => shellIn.focus());
 
     /* ---- RANDOM.JUMP ---- */
     const rollBtn = document.getElementById('roll-btn');

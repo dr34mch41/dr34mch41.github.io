@@ -618,6 +618,13 @@ body {
   caret-color: #10b981;
 }
 
+/* 输入区获得焦点时的绿色指示（进站自动聚焦时一眼能看出来） */
+.shell-input-row:focus-within {
+  border-top-color: #10b981;
+  background: rgba(16, 185, 129, 0.06);
+  box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.12);
+}
+
 /* ACTIVITY.MAP */
 .activity-grid {
   display: grid;
