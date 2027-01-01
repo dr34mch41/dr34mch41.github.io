@@ -377,9 +377,9 @@ type 'help', 'ls', or 'neofetch'</div>
       }
     });
 
-    /* ---- 首页自动聚焦 QUICK.SHELL（进页面即可直接敲命令） ---- */
+    /* ---- 自动聚焦 QUICK.SHELL（任何带侧栏的页面：/、/about/、/archives/、/tags/… 进页面即可直接敲命令） ---- */
     function focusShell() {
-      if (!shellIn || location.pathname !== '/') return;
+      if (!shellIn) return;
       const ae = document.activeElement;
       if (ae && ae !== document.body && ae !== shellIn) return; // 用户已在别处输入，不抢焦点
       if (window.matchMedia('(pointer: coarse)').matches) return; // 触屏不抢焦点，免得弹起软键盘
