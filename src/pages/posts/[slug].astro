@@ -30,6 +30,9 @@ const cmsEditUrl = `/admin/#/collections/posts/entries/${slug}`;
   description={post.data.description || post.data.title}
   activeTab="post"
   editUrl={cmsEditUrl}
+  postLabel={`${slug}.md`}
+  prevUrl={prevPost ? getPostUrl(prevPost) : ''}
+  nextUrl={nextPost ? getPostUrl(nextPost) : ''}
 >
   <ArticleTocSidebar slot="sidebar" headings={headings} prevPost={prevPost} nextPost={nextPost} />
 

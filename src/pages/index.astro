@@ -25,6 +25,17 @@ const tagCounts = getTagCounts(posts);
       </span>
     </div>
 
+    <div class="m1-vfd-strip">
+      <div class="m1-vfd-pill sunken-well">
+        <span class="m1-vfd-time" id="m1-vfd-time">--:--:--</span>
+        <span class="m1-vfd-day" id="m1-vfd-day">---</span>
+      </div>
+      <div class="m1-strip-meta">
+        <div><span style="color:#34d399;">● ONLINE</span> · {String(posts.length).padStart(2, '0')} POSTS</div>
+        <div style="font-size:9.5px;color:#64748b;">点击右上工具箱展开终端/热力图</div>
+      </div>
+    </div>
+
     {site.notice && (
       <div class="term-notice">
         <span style="color: var(--accent-emerald);">$</span> motd: {site.notice}
@@ -63,7 +74,7 @@ const tagCounts = getTagCounts(posts);
     </div>
 
     <!-- 4-Column File Index Table -->
-    <div class="table-wrap">
+    <div class="table-wrap d2-table-desktop-only">
       <table class="d2-table">
         <thead>
           <tr>
@@ -77,7 +88,7 @@ const tagCounts = getTagCounts(posts);
           {posts.length > 0 ? (
             posts.map((post) => (
               <tr
-                class="post-row"
+                class="post-row post-filter-item"
                 data-title={post.data.title.toLowerCase()}
                 data-desc={post.data.description.toLowerCase()}
                 data-tags={post.data.tags.join(',')}
@@ -109,6 +120,49 @@ const tagCounts = getTagCounts(posts);
         </tbody>
       </table>
     </div>
+    <!-- Mobile 3D Glossy Card Stream (<= 768px only) -->
+    <div class="m1-card-list" id="posts-card-list">
+      {posts.length > 0 ? (
+        posts.map((post) => (
+          <article
+            class="m1-card post-filter-item"
+            data-title={post.data.title.toLowerCase()}
+            data-desc={post.data.description.toLowerCase()}
+            data-tags={post.data.tags.join(',')}
+          >
+            <div class="m1-card-top">
+              <span>{formatDate(post.data.pubDate)} · .md</span>
+              {post.data.badge === 'NEW' ? (
+                <span class="badge-latest" style="margin-left:0;">LATEST</span>
+              ) : post.data.tags[0] ? (
+                <span>#{post.data.tags[0]}</span>
+              ) : (
+                <span>POST</span>
+              )}
+            </div>
+            <a href={getPostUrl(post)} class="m1-card-body">
+              <div class="m1-card-title">{post.data.title}</div>
+              {post.data.description && (
+                <div class="m1-card-desc">{post.data.description}</div>
+              )}
+              <div class="m1-card-foot">
+                <span>
+                  {post.data.tags.map((t) => (
+                    <span class="tag-chip" style="min-height:22px;padding:0 7px;font-size:10px;">#{t}</span>
+                  ))}
+                </span>
+                <span class="m1-read-more">阅读全文 →</span>
+              </div>
+            </a>
+          </article>
+        ))
+      ) : (
+        <div class="term-notice text-center py-8">
+          暂无文章 · 点击底部 <strong>「＋ 发布」</strong> 前往 <a href="/admin/#/collections/posts/new" class="post-link">/admin</a> 写第一篇
+        </div>
+      )}
+    </div>
+
     <p id="no-match-msg" class="font-d2-mono text-[12px] py-3 text-center" style="color: var(--text-dim); display: none;">
       [0 matches] 未找到匹配文档，请清空筛选条件。
     </p>
@@ -121,14 +175,15 @@ const tagCounts = getTagCounts(posts);
   (() => {
     const input = document.getElementById('search-input');
     const buttons = document.querySelectorAll('.filter-tag-btn');
-    const rows = document.querySelectorAll('.post-row');
+    const rows = document.querySelectorAll('.post-filter-item');
     const noMatch = document.getElementById('no-match-msg');
     let selectedTag = '';
 
     function applyFilter() {
       if (!rows.length) return;
       const q = (input?.value || '').trim().toLowerCase();
-      let visible = 0;
+      let visibleDesktop = 0;
+      let visibleMobile = 0;
       rows.forEach((row) => {
         const title = row.getAttribute('data-title') || '';
         const desc = row.getAttribute('data-desc') || '';
@@ -137,10 +192,13 @@ const tagCounts = getTagCounts(posts);
         const matchQuery = !q || title.includes(q) || desc.includes(q) || tags.some((t) => t.toLowerCase().includes(q));
         const show = matchTag && matchQuery;
         row.style.display = show ? '' : 'none';
-        if (show) visible++;
+        if (show) {
+          if (row.classList.contains('post-row')) visibleDesktop++;
+          else visibleMobile++;
+        }
       });
       if (noMatch) {
-        noMatch.style.display = visible === 0 ? 'block' : 'none';
+        noMatch.style.display = visibleDesktop === 0 && visibleMobile === 0 ? 'block' : 'none';
       }
     }
 
@@ -154,5 +212,22 @@ const tagCounts = getTagCounts(posts);
     });
 
     input?.addEventListener('input', applyFilter);
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const timeEl = document.getElementById('m1-vfd-time');
+    const dayEl = document.getElementById('m1-vfd-day');
+    if (!timeEl) return;
+    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    function tick() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      timeEl.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      if (dayEl) dayEl.textContent = days[d.getDay()];
+    }
+    tick();
+    setInterval(tick, 1000);
   })();
 </script>

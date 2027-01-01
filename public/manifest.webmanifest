@@ -1,0 +1,30 @@
+{
+  "name": "dr34mch41的部落阁",
+  "short_name": "部落阁",
+  "description": "只作为记录 — 个人 Markdown 博客与写作台",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#040608",
+  "theme_color": "#0b0f15",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "新建文章 (/admin)",
+      "short_name": "发布",
+      "url": "/admin/#/collections/posts/new"
+    },
+    {
+      "name": "关于我",
+      "short_name": "关于",
+      "url": "/about/"
+    }
+  ]
+}

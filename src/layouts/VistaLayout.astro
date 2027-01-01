@@ -1,12 +1,17 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
+import MobileHeaderM1 from '../components/MobileHeaderM1.astro';
+import MobileDockM1 from '../components/MobileDockM1.astro';
 
 interface Props {
   title?: string;
   description?: string;
   activeTab?: 'home' | 'archives' | 'tags' | 'about' | 'post';
   editUrl?: string;
+  postLabel?: string;
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
 const {
@@ -14,6 +19,9 @@ const {
   description = `${site.title} — ${site.subtitle}`,
   activeTab = 'home',
   editUrl = '/admin/',
+  postLabel = '',
+  prevUrl = '',
+  nextUrl = '',
 } = Astro.props;
 
 const fullTitle = title === site.title ? `${site.title} — ${site.subtitle}` : `${title} — ${site.title}`;
@@ -25,9 +33,16 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0f15" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="部落阁" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="author" content={site.author} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -40,6 +55,9 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
   </head>
   <body>
     <div class="carbon-backdrop" aria-hidden="true"></div>
+
+    <MobileHeaderM1 activeTab={activeTab} editUrl={editUrl} postLabel={postLabel} />
+    <div class="m1-drawer-backdrop" id="m1-drawer-backdrop" aria-hidden="true"></div>
 
     <div class="desktop-shell">
       <div class="obsidian-window">
@@ -144,6 +162,42 @@ const displayPath = `${site.handle}.github.io${Astro.url.pathname}`;
     <div id="img-lightbox" class="lightbox-overlay" hidden aria-label="图片放大预览">
       <img id="img-lightbox-target" src="" alt="" />
     </div>
+
+    <MobileDockM1 activeTab={activeTab} prevUrl={prevUrl} nextUrl={nextUrl} />
+
+    <script is:inline>
+      (() => {
+        const drawerBackdrop = document.getElementById('m1-drawer-backdrop');
+        function setDrawer(open) {
+          document.body.classList.toggle('m1-drawer-open', open);
+        }
+        document.querySelectorAll('[data-m1-drawer-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setDrawer(!document.body.classList.contains('m1-drawer-open'));
+          });
+        });
+        document.querySelectorAll('[data-m1-drawer-close]').forEach((btn) => {
+          btn.addEventListener('click', () => setDrawer(false));
+        });
+        drawerBackdrop?.addEventListener('click', () => setDrawer(false));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setDrawer(false);
+        });
+        document.querySelectorAll('.d2-sidebar a[href^="#"]').forEach((a) => {
+          a.addEventListener('click', () => setDrawer(false));
+        });
+        document.querySelectorAll('[data-m1-search-focus]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            const input = document.getElementById('search-input');
+            if (input) {
+              e.preventDefault();
+              input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              setTimeout(() => input.focus(), 200);
+            }
+          });
+        });
+      })();
+    </script>
 
     <script is:inline>
       (() => {

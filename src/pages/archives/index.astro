@@ -36,7 +36,7 @@ const groups = Array.from(grouped.entries());
               <span>{ym}</span>
               <span style="color: var(--accent-emerald);">{String(list.length).padStart(2, '0')} FILES</span>
             </div>
-            <div class="table-wrap">
+            <div class="table-wrap d2-table-desktop-only">
               <table class="d2-table">
                 <tbody>
                   {list.map((post) => (
@@ -57,6 +57,28 @@ const groups = Array.from(grouped.entries());
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div class="m1-card-list">
+              {list.map((post) => (
+                <article class="m1-card">
+                  <div class="m1-card-top">
+                    <span>{formatDate(post.data.pubDate)} · .md</span>
+                    <span>{post.data.tags.length > 0 ? `#${post.data.tags[0]}` : 'POST'}</span>
+                  </div>
+                  <a href={getPostUrl(post)} class="m1-card-body">
+                    <div class="m1-card-title">{post.data.title}</div>
+                    {post.data.description && <div class="m1-card-desc">{post.data.description}</div>}
+                    <div class="m1-card-foot">
+                      <span>
+                        {post.data.tags.map((t) => (
+                          <span class="tag-chip" style="min-height:22px;padding:0 7px;font-size:10px;">#{t}</span>
+                        ))}
+                      </span>
+                      <span class="m1-read-more">阅读全文 →</span>
+                    </div>
+                  </a>
+                </article>
+              ))}
             </div>
           </section>
         ))}

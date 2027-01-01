@@ -74,6 +74,10 @@ const hasNowContent = nowItems.length > 0 || (now.showProgress && Boolean(now.pr
 ---
 
 <aside class="d2-sidebar" aria-label="站点目录与侧栏工具" data-posts={JSON.stringify(serializedPosts)} data-earliest={earliestDateStr} id="d2-sidebar-root">
+  <div class="m1-drawer-head">
+    <span>工具箱 · TOOLBOX</span>
+    <button type="button" class="m1-icon-btn" data-m1-drawer-close aria-label="关闭工具箱">关闭</button>
+  </div>
   <!-- 1. DIRECTORY -->
   <div class="d2-panel">
     <div class="d2-panel-hdr">
